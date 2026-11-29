@@ -11,10 +11,12 @@
 <header class="site-header">
   <div class="site-shell">
     <div class="header-row">
-      <a class="brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="<?php esc_attr_e('صفحه اصلی', 'fmkala-market'); ?>">
-        <?php if (has_custom_logo()) { the_custom_logo(); } else { echo esc_html(get_bloginfo('name') ?: 'FMKALA MARKET'); } ?>
+      <div class="brand">
+        <?php if (has_custom_logo()) { the_custom_logo(); } else { ?>
+          <a href="<?php echo esc_url(home_url('/')); ?>">FMKALA MARKET</a>
+        <?php } ?>
         <small>ONLINE MARKETPLACE</small>
-      </a>
+      </div>
       <form class="search-form" role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>">
         <input type="search" name="s" placeholder="دنبال چه محصولی می‌گردی؟" value="<?php echo esc_attr(get_search_query()); ?>">
         <?php if (class_exists('WooCommerce')) : ?><input type="hidden" name="post_type" value="product"><?php endif; ?>
