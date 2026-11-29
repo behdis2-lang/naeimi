@@ -24,10 +24,10 @@ function fmkala_market_assets() {
 }
 add_action('wp_enqueue_scripts', 'fmkala_market_assets');
 
-function fmkala_market_currency_label($currency) {
-    return $currency === 'IRR' ? 'تومان' : $currency;
+function fmkala_market_currency_label($symbol, $currency) {
+    return $currency === 'IRR' ? 'تومان' : $symbol;
 }
-add_filter('woocommerce_currency_symbol', 'fmkala_market_currency_label', 10, 1);
+add_filter('woocommerce_currency_symbol', 'fmkala_market_currency_label', 10, 2);
 
 /* Display only: actual gateway currency conversion must be verified per provider. */
 function fmkala_market_body_classes($classes) {
