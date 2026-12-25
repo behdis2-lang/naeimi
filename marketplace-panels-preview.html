@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پیش‌نمایش پنل‌های رشدینو</title>
+<style>
+:root{--ink:#17231f;--muted:#718078;--line:#e6ece8;--bg:#f4f7f5;--green:#16734b;--mint:#e7f4ed;--amber:#fff3d8;--red:#fdebea;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:#123d2c;color:white;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:800}.brand small{display:block;font-size:11px;font-weight:400;opacity:.75;margin-top:4px}
+.switch{display:flex;gap:8px}.switch button{border:1px solid #ffffff55;background:transparent;color:white;padding:10px 16px;border-radius:10px;cursor:pointer;font:inherit}.switch button.active{background:white;color:#123d2c}
+main{max-width:1180px;margin:26px auto;padding:0 18px}.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:20px}h1{font-size:24px;margin:0 0 7px}.sub{color:var(--muted);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}button.action{background:var(--green);color:white;border:0;border-radius:9px;padding:10px 14px;font:inherit;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:18px 0}.card,.panel{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:17px}.metric{font-size:25px;font-weight:800;margin:9px 0}.muted{color:var(--muted);font-size:12px}.tag{display:inline-block;padding:5px 9px;border-radius:20px;background:var(--mint);color:var(--green);font-size:11px}.warn{background:var(--amber);color:#8a5b00}.danger{background:var(--red);color:#a33d36}
+.panel{margin-top:15px;overflow:hidden}.panel h2{font-size:16px;margin:0 0 14px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}input,select{border:1px solid var(--line);border-radius:8px;padding:10px;background:white;font:inherit;min-width:150px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;padding:13px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:500;background:#fafcfb}
+.notice{background:#f8faf9;border:1px dashed #cbd8d0;padding:12px;border-radius:10px;color:var(--muted);font-size:12px;margin-top:15px}
+.hidden{display:none}.mobile-list{display:none}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}h1{font-size:20px}.table-wrap{overflow:auto}header{padding:15px}.brand{font-size:19px}}
+@media(max-width:430px){.grid{grid-template-columns:1fr 1fr}.card{padding:13px}.metric{font-size:21px}}
+</style></head>
+<body>
+<header><div class="brand">رشدینو <small>پنل مدیریت مارکت‌پلیس</small></div><div class="switch"><button id="sellerBtn" class="active" onclick="show('seller')">پنل فروشنده</button><button id="adminBtn" onclick="show('admin')">پنل مدیریت</button></div></header>
+<main>
+<section id="seller">
+<div class="top"><div><h1>سلام، فروشگاه نمونه 👋</h1><div class="sub">نمای کلی عملکرد فروشگاه شما · داده‌های نمایشی</div></div><div class="actions"><button class="action" onclick="alert('این پیش‌نمایش به دیتابیس متصل نیست؛ عملیات واقعی غیرفعال است.')">＋ افزودن کالا</button></div></div>
+<div class="grid">
+<div class="card"><div class="muted">فروش این ماه</div><div class="metric">۱۲۸,۴۵۰,۰۰۰</div><span class="tag">تومان · نمایشی</span></div>
+<div class="card"><div class="muted">سفارش‌های جدید</div><div class="metric">۲۴</div><span class="tag">نیازمند بررسی</span></div>
+<div class="card"><div class="muted">کالاهای فعال</div><div class="metric">۸۶</div><span class="tag">در کاتالوگ</span></div>
+<div class="card"><div class="muted">کالاهای کم‌موجودی</div><div class="metric">۷</div><span class="tag warn">نیازمند تأمین</span></div>
+</div>
+<div class="panel"><h2>مدیریت کالاها</h2><div class="toolbar"><input placeholder="جست‌وجوی نام یا SKU"><select><option>همه وضعیت‌ها</option><option>فعال</option><option>پیش‌نویس</option><option>ناموجود</option></select><select><option>همه دسته‌ها</option><option>دیجیتال</option><option>پوشاک</option></select></div>
+<div class="table-wrap"><table><thead><tr><th>کالا / SKU</th><th>قیمت</th><th>موجودی فیزیکی</th><th>رزروشده</th><th>قابل فروش</th><th>وضعیت</th></tr></thead><tbody>
+<tr><td>هدفون بی‌سیم · HPH-01</td><td>۲,۴۹۰,۰۰۰</td><td>۳۲</td><td>۴</td><td>۲۸</td><td><span class="tag">فعال</span></td></tr>
+<tr><td>کوله‌پشتی روزمره · BAG-02</td><td>۱,۸۵۰,۰۰۰</td><td>۵</td><td>۲</td><td>۳</td><td><span class="tag warn">کم‌موجودی</span></td></tr>
+<tr><td>تی‌شرت ساده · TSH-M-BLK</td><td>۶۹۰,۰۰۰</td><td>۰</td><td>۰</td><td>۰</td><td><span class="tag danger">ناموجود</span></td></tr>
+</tbody></table></div></div>
+<div class="panel"><h2>آخرین سفارش‌ها</h2><div class="table-wrap"><table><thead><tr><th>شماره سفارش</th><th>تاریخ</th><th>مبلغ</th><th>وضعیت</th></tr></thead><tbody><tr><td>#GR-2048</td><td>۱۴۰۵/۱۰/۰۴</td><td>۴,۹۸۰,۰۰۰ تومان</td><td><span class="tag warn">در حال آماده‌سازی</span></td></tr><tr><td>#GR-2047</td><td>۱۴۰۵/۱۰/۰۴</td><td>۱,۸۵۰,۰۰۰ تومان</td><td><span class="tag">تحویل به حمل</span></td></tr></tbody></table></div></div>
+</section>
+<section id="admin" class="hidden">
+<div class="top"><div><h1>مرکز عملیات رشدینو</h1><div class="sub">نظارت بر فروشندگان، کالاها، سفارش‌ها و موجودی · داده‌های نمایشی</div></div><div class="actions"><button class="action" onclick="alert('این پیش‌نمایش به دیتابیس متصل نیست؛ عملیات واقعی غیرفعال است.')">گزارش عملیات</button></div></div>
+<div class="grid">
+<div class="card"><div class="muted">فروش کل امروز</div><div class="metric">۸۴۲,۰۰۰,۰۰۰</div><span class="tag">تومان · نمایشی</span></div>
+<div class="card"><div class="muted">درخواست فروشندگی</div><div class="metric">۱۲</div><span class="tag warn">در انتظار بررسی</span></div>
+<div class="card"><div class="muted">کالاهای منتظر تأیید</div><div class="metric">۳۸</div><span class="tag warn">صف بررسی</span></div>
+<div class="card"><div class="muted">سفارش‌های نیازمند اقدام</div><div class="metric">۱۹</div><span class="tag danger">پیگیری عملیات</span></div>
+</div>
+<div class="panel"><h2>درخواست‌های فروشندگی</h2><div class="table-wrap"><table><thead><tr><th>فروشگاه</th><th>متقاضی</th><th>تاریخ درخواست</th><th>وضعیت</th><th>اقدام</th></tr></thead><tbody>
+<tr><td>دیجیتال‌مارکت</td><td>فروشنده نمونه ۱</td><td>۱۴۰۵/۱۰/۰۴</td><td><span class="tag warn">در انتظار بررسی</span></td><td>بررسی مدارک</td></tr>
+<tr><td>خانه مدرن</td><td>فروشنده نمونه ۲</td><td>۱۴۰۵/۱۰/۰۳</td><td><span class="tag warn">نیازمند اصلاح</span></td><td>مشاهده نقص</td></tr>
+</tbody></table></div></div>
+<div class="panel"><h2>هشدارهای موجودی و عملیات</h2><div class="table-wrap"><table><thead><tr><th>کالا</th><th>فروشنده</th><th>موجودی قابل فروش</th><th>نوع هشدار</th></tr></thead><tbody><tr><td>کوله‌پشتی روزمره</td><td>خانه مدرن</td><td>۳</td><td><span class="tag warn">زیر حداقل</span></td></tr><tr><td>ماوس بی‌سیم</td><td>دیجیتال‌مارکت</td><td>۰</td><td><span class="tag danger">ناموجود</span></td></tr></tbody></table></div></div>
+<div class="panel"><h2>کنترل‌های مدیریتی</h2><p class="muted">دسترسی مالی، مدیریت نقش‌ها، تأیید کالا و اصلاح موجودی باید بر اساس نقش سروری کنترل شوند. هر تغییر حساس همراه با دلیل و سابقه ممیزی ثبت می‌شود.</p><span class="tag">دسترسی مبتنی بر نقش</span> <span class="tag">ثبت رویداد ممیزی</span> <span class="tag">RLS</span></div>
+</section>
+<div class="notice">توجه: این صفحه فقط نمونه رابط کاربری با اطلاعات ساختگی است. به Supabase، پرداخت، انبار یا سفارش واقعی متصل نیست و هیچ داده‌ای را ذخیره یا تغییر نمی‌دهد.</div>
+</main>
+<script>
+function show(which){document.getElementById('seller').classList.toggle('hidden',which!=='seller');document.getElementById('admin').classList.toggle('hidden',which!=='admin');document.getElementById('sellerBtn').classList.toggle('active',which==='seller');document.getElementById('adminBtn').classList.toggle('active',which==='admin')}
+</script></body></html>
