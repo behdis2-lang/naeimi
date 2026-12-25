@@ -11,7 +11,7 @@
 - پروژه Supabase اکنون ACTIVE_HEALTHY است.
 - در schema عمومی 10 جدول موجود مشاهده شد: profiles، courses، enrollments، lessons، orders، lesson_progress، media_assets، chapters، support_tickets، content_pages.
 - هر 10 جدول RLS فعال دارند.
-- connector برای هر 10 جدول row count برابر صفر گزارش کرده است؛ این عدد از ابزار فهرست جداول است و باید پیش از هر نتیجه‌گیری درباره داده‌های واقعی، در محیط امن دوباره بررسی شود.
+- شمارش مستقیم فقط‌خواندنی در دیتابیس: profiles=3، courses=1، support_tickets=2؛ enrollments، lessons، orders و media_assets هرکدام صفر. این یعنی داده آموزشی/پروفایل واقعی وجود دارد و حفاظت از آن الزامی است.
 - فهرست migrationهای ثبت‌شده خالی است.
 - هیچ Edge Function در پروژه فهرست نشد.
 - تنها bucket موجود در Storage: course-media؛ خصوصی، حداکثر حجم 50 MiB، انواع مجاز شامل تصویر، صوت و ویدئو.
@@ -48,14 +48,14 @@
 - با این حال خروجی شامل ایمیل و اطلاعات ثبت‌نام/پیشرفت دانشجویان است؛ سطح دسترسی باید به نقش موردنیاز محدود و آزمون منفی شود.
 - مرجع: https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable
 
-### SEC-03 — سیاست Storage برای فایل‌های media_assets بیش از حد باز است
-شدت: بالا؛ نیازمند اصلاح پیش از افزودن فایل‌های خصوصی فروشگاه
-- policy با نام "Users read permitted media asset files" روی storage.objects برای authenticated تعریف شده است.
-- شرط آن فقط وجود یک ردیف media_assets با bucket/path منطبق و is_published=true است.
-- این شرط access_level، مالکیت، ثبت‌نام در دوره یا مجوز اختصاصی را بررسی نمی‌کند.
-- در کنار آن، policy جداگانه "Enrolled students can read course media" برای مسیرهایی که در media_assets ثبت نشده‌اند طراحی شده است.
-- در نتیجه، برای فایل‌هایی که در media_assets ثبت شده و published هستند، policy عمومی‌تر می‌تواند دسترسی authenticatedها را بیش از انتظار باز کند؛ از جمله فایل‌هایی که access_level='premium' دارند.
-- پیش از استفاده از این bucket برای تصاویر/اسناد خصوصی فروشگاه، این سیاست باید با سیاست‌های دقیق و تست دسترسی جایگزین/اصلاح شود.
+### SEC-03 — نیاز به آزمون مؤثر Storage و RLS (نه اثبات نشت قطعی)
+شدت: بازبینی امنیتی؛ یافته قطعیِ افشای premium هنوز اثبات نشده است
+- policy با نام "Users read permitted media asset files" روی storage.objects برای authenticated تعریف شده و در شرط خودش فقط bucket/path و is_published=true را بررسی می‌کند.
+- اما شرط EXISTS از جدول public.media_assets خوانده می‌شود و این جدول خودش RLS فعال دارد؛ policy "Students view allowed media assets" برای course/lesson، access_level و enrollment را بررسی می‌کند.
+- بنابراین تحلیل policy مربوط به storage.objects به‌تنهایی کافی نیست که نتیجه بگیریم فایل premium افشا می‌شود؛ باید رفتار مؤثر زیر هویت‌های واقعی و با تست Storage API بررسی شود.
+- policy "Enrolled students can read course media" مسیرهای ثبت‌نشده در media_assets را پوشش می‌دهد و policy صفحه‌های عمومی نیز مسیر جداگانه دارد.
+- پیش‌نویس SQL قبلی برای جایگزینی این policy بر اساس فرض‌های نادرست درباره ستون‌ها/روابط media_assets بود و نباید اجرا شود؛ نسخه superseded به‌صورت comment-only نگهداری شده است.
+- پیش از افزودن رسانه فروشگاه، باید bucket مستقل برای تصاویر عمومی کالا و bucket خصوصی برای اسناد فروشندگان/سفارش‌ها طراحی و با تست نقش‌ها بررسی شود.
 - مرجع راهنما: https://supabase.com/docs/guides/storage/security/access-control
 
 ### SEC-04 — محافظت در برابر رمزهای افشاشده غیرفعال است
