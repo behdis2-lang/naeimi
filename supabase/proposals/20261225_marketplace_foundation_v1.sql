@@ -156,6 +156,26 @@ alter table public.marketplace_products enable row level security;
 alter table public.marketplace_product_variants enable row level security;
 alter table public.marketplace_seller_listings enable row level security;
 
+-- Explicit grants: migrations may be owned by different roles with different
+-- default privileges. RLS policies remain the row-level authorization layer.
+grant select on public.marketplace_categories, public.marketplace_brands,
+  public.marketplace_products, public.marketplace_product_variants,
+  public.marketplace_seller_listings to anon, authenticated;
+
+grant select, update on public.marketplace_sellers to authenticated;
+grant select on public.marketplace_seller_members,
+  public.marketplace_admin_roles to authenticated;
+
+grant insert, update, delete on public.marketplace_categories,
+  public.marketplace_brands, public.marketplace_products,
+  public.marketplace_product_variants to authenticated;
+
+grant insert, update, delete on public.marketplace_seller_listings to authenticated;
+
+revoke all on public.marketplace_sellers,
+  public.marketplace_seller_members, public.marketplace_admin_roles
+  from anon;
+
 -- Seller membership is self-readable; assignment is service/admin controlled.
 create policy marketplace_seller_members_read_self
 on public.marketplace_seller_members for select to authenticated
@@ -266,5 +286,6 @@ commit;
 --    by 10. This contract must be confirmed before any payment integration.
 -- 6) Inventory, reservations, orders, payments, shipping and finance are NOT
 --    included in this foundation proposal.
--- 7) Before applying: verify helper-function ownership/grants, policy syntax,
+-- 7) Explicit table grants are included because default privileges differ by object owner.
+-- 8) Before applying: verify helper-function ownership/grants, policy syntax,
 --    role matrix, RLS tests, baseline and rollback in an isolated staging DB.
