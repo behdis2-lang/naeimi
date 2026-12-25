@@ -26,7 +26,10 @@ Supabase status: ACTIVE_HEALTHY
 ### ممیزی و ایمنی
 - docs/GROWTHINO_EXISTING_SUPABASE_AUDIT.md
 - docs/GROWTHINO_DATABASE_BASELINE_AND_REMEDIATION.md
-- supabase/proposals/20261225_security_remediation_draft.sql
+- supabase/proposals/20261225_security_remediation_draft.sql (نسخه قبلی superseded و comment-only)
+- supabase/proposals/20261225_marketplace_foundation_v1.sql (پیشنهاد DDL فاز اول، اجرا نشده)
+- docs/GROWTHINO_LIVE_SCHEMA_BASELINE.md
+- docs/GROWTHINO_RLS_STORAGE_TEST_MATRIX.md
 
 ### پیش‌نمایش‌های رابط کاربری (داده آزمایشی)
 - marketplace-preview.html — فروشگاه عمومی
@@ -37,7 +40,7 @@ Supabase status: ACTIVE_HEALTHY
 ## 2) وضعیت واقعی دیتابیس
 
 - پروژه اکنون ACTIVE_HEALTHY است.
-- 10 جدول آموزشی موجود مشاهده شد و RLS همه آن‌ها فعال بود.
+- 10 جدول آموزشی موجود مشاهده شد و RLS همه آن‌ها فعال بود؛ شمارش مستقیم نشان داد profiles=3، courses=1 و support_tickets=2 رکورد دارند. enrollments، lessons، orders و media_assets فعلاً صفرند.
 - جدول‌های فعلی: profiles، courses، enrollments، lessons، orders، lesson_progress، media_assets، chapters، support_tickets، content_pages.
 - هیچ جدول مارکت‌پلیسی در schema فعلی مشاهده نشد.
 - هیچ Edge Function فهرست نشد.
@@ -75,27 +78,32 @@ Supabase status: ACTIVE_HEALTHY
 - تعیین روش رسمی migration tracking و ساخت baseline قابل اتکا.
 - گرفتن/تأیید روش بازیابی پیش از هر DDL.
 
-### گام 2 — هویت و عضویت مارکت‌پلیس
+### گام 2 — آماده‌سازی قبل از migration
+- تکمیل baseline ساختار زنده و بررسی constraints.
+- اجرای تست‌های RLS/Storage فقط در محیط آزمایشی.
+- بازبینی پیش‌نویس فاز اول و تعیین مسیر امن ایجاد فروشنده/عضویت اولیه.
+
+### گام 3 — هویت و عضویت مارکت‌پلیس
 - افزودن مدل مستقل عضویت فروشنده و نقش‌های فروشگاهی.
 - حفظ profiles.role فعلی student/admin.
 - آزمون عدم دسترسی بین دو فروشنده.
 
-### گام 3 — کاتالوگ و عرضه
+### گام 4 — کاتالوگ و عرضه
 - دسته‌بندی، برند، محصول مرجع، ویژگی و رسانه.
 - listing فروشنده، SKU و تنوع.
 - گردش بررسی و انتشار.
 
-### گام 4 — موجودی و سفارش
+### گام 5 — موجودی و سفارش
 - انبار، balance، reservation، movement.
 - cart، checkout، orders و seller_orders.
 - تست هم‌زمانی و idempotency.
 
-### گام 5 — پرداخت و پس از خرید
+### گام 6 — پرداخت و پس از خرید
 - درگاه آزمایشی/واقعی پس از بررسی دسترسی و هزینه.
 - ارسال، tracking، مرجوعی و refund.
 - کمیسیون، ledger و تسویه.
 
-### گام 6 — اتصال و راه‌اندازی
+### گام 7 — اتصال و راه‌اندازی
 - اتصال UI به APIهای امن.
 - تست end-to-end و RLS.
 - انتشار آزمایشی، سپس انتشار اصلی فقط با تأیید صریح.
