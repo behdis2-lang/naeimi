@@ -157,7 +157,14 @@ alter table public.marketplace_product_variants enable row level security;
 alter table public.marketplace_seller_listings enable row level security;
 
 -- Explicit grants: migrations may be owned by different roles with different
--- default privileges. RLS policies remain the row-level authorization layer.
+-- default privileges. Start by removing inherited grants, then grant only
+-- what each client role requires. RLS remains the row-level authorization layer.
+revoke all on public.marketplace_sellers, public.marketplace_seller_members,
+  public.marketplace_admin_roles, public.marketplace_categories,
+  public.marketplace_brands, public.marketplace_products,
+  public.marketplace_product_variants, public.marketplace_seller_listings
+  from anon, authenticated;
+
 grant select on public.marketplace_categories, public.marketplace_brands,
   public.marketplace_products, public.marketplace_product_variants,
   public.marketplace_seller_listings to anon, authenticated;
