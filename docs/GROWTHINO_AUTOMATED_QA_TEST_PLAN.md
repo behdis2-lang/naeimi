@@ -81,3 +81,20 @@
 
 ## محدودیت اجرا
 این سند فقط برنامه آزمون است. اجرای واقعی نیازمند جداول، RPCها، داده مصنوعی، محیط تست امن و تأیید مالک است. هیچ تستی با داده واقعی یا روی سایت زنده بدون تأیید انجام نشود.
+
+## آزمون‌های تکمیلی بسته انبار و عملیات
+11. رسید ورود با مقدار مثبت، انبار فعال و مرجع معتبر ثبت شود؛ مقدار صفر/منفی یا مرجع خالی رد شود.
+12. مرجوعی ابتدا به unavailable/قرنطینه اضافه شود و available افزایش پیدا نکند.
+13. restock فقط پس از تأیید کنترل کیفیت، unavailable را کاهش و موجودی قابل فروش را افزایش دهد.
+14. adjustment بدون reason یا با actor فاقد مجوز انبار رد شود.
+15. adjustment کاهشی بیشتر از available رد شود؛ تغییر حساس بدون تأیید دوم رد شود.
+16. transfer dispatch موجودی مبدأ را کاهش دهد و تا زمان receive در وضعیت in_transit بماند.
+17. transfer receive فقط برای انتقال dispatch‌شده مجاز باشد؛ تکرار receive با همان کلید دوباره موجودی مقصد را افزایش ندهد.
+18. دو حرکت transfer_out و transfer_in با transfer reference مشترک و مقدار برابر ثبت شوند.
+19. customer نتواند مستقیماً جدول balance، reservation یا movement را بخواند.
+20. seller inventory فقط balanceهای seller خودش و warehouseهای مجاز را از API امن دریافت کند.
+21. finance نتواند receive، adjust، reserve، release یا transfer اجرا کند.
+22. release روی reservation committed یا released تغییری ایجاد نکند.
+23. expire job فقط reservationهای active و منقضی را در batch محدود آزاد کند.
+24. ثبت هر movement باید actor، زمان، علت، مرجع و idempotency key (در عملیات مربوط) داشته باشد.
+25. جمع on_hand، reserved و unavailable پس از هر عملیات با قیود DB سازگار بماند.
