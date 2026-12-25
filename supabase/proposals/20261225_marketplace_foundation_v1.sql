@@ -171,7 +171,8 @@ grant select on public.marketplace_categories, public.marketplace_brands,
   public.marketplace_products, public.marketplace_product_variants,
   public.marketplace_seller_listings to anon, authenticated;
 
-grant select, update on public.marketplace_sellers to authenticated;
+grant select on public.marketplace_sellers to authenticated;
+-- Seller profile/status writes must use reviewed server-side operations.
 grant select on public.marketplace_seller_members,
   public.marketplace_admin_roles to authenticated;
 
@@ -199,17 +200,6 @@ on public.marketplace_sellers for select to authenticated
 using (
   public.marketplace_seller_has_any_role(id,array['owner','manager','catalog','inventory','orders'])
   or public.marketplace_has_admin_role(array['operations','support','finance','superadmin'])
-);
-
-create policy marketplace_sellers_update_manager
-on public.marketplace_sellers for update to authenticated
-using (
-  public.marketplace_seller_has_any_role(id,array['owner','manager'])
-  or public.marketplace_has_admin_role(array['operations','superadmin'])
-)
-with check (
-  public.marketplace_seller_has_any_role(id,array['owner','manager'])
-  or public.marketplace_has_admin_role(array['operations','superadmin'])
 );
 
 create policy marketplace_categories_public_read
@@ -290,16 +280,25 @@ using (
   public.marketplace_listing_is_public(seller_id,variant_id)
 );
 
-create policy marketplace_listings_seller_manage
-on public.marketplace_seller_listings for all to authenticated
-using (
-  public.marketplace_seller_has_any_role(seller_id,array['owner','manager','catalog'])
-  or public.marketplace_has_admin_role(array['catalog','operations','superadmin'])
-)
+create policy marketplace_listings_seller_insert
+on public.marketplace_seller_listings for insert to authenticated
 with check (
-  public.marketplace_seller_has_any_role(seller_id,array['owner','manager','catalog'])
-  or public.marketplace_has_admin_role(array['catalog','operations','superadmin'])
+  status in ('draft','pending_review','paused')
+  and public.marketplace_seller_has_any_role(seller_id,array['owner','manager','catalog'])
 );
+
+create policy marketplace_listings_seller_update
+on public.marketplace_seller_listings for update to authenticated
+using (public.marketplace_seller_has_any_role(seller_id,array['owner','manager','catalog']))
+with check (
+  status in ('draft','pending_review','paused')
+  and public.marketplace_seller_has_any_role(seller_id,array['owner','manager','catalog'])
+);
+
+create policy marketplace_listings_admin_manage
+on public.marketplace_seller_listings for all to authenticated
+using (public.marketplace_has_admin_role(array['catalog','operations','superadmin']))
+with check (public.marketplace_has_admin_role(array['catalog','operations','superadmin']));
 
 commit;
 
@@ -317,5 +316,6 @@ commit;
 --    included in this foundation proposal.
 -- 7) Explicit table grants are included because default privileges differ by object owner.
 -- 8) Public listing visibility uses a boolean SECURITY DEFINER helper so anon does not need SELECT on private seller records.
--- 9) Before applying: verify helper-function ownership/grants, policy syntax,
+-- 9) Seller clients cannot change seller approval status or self-approve listings.
+-- 10) Before applying: verify helper-function ownership/grants, policy syntax,
 --    role matrix, RLS tests, baseline and rollback in an isolated staging DB.
