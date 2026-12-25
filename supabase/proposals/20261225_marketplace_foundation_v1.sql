@@ -87,6 +87,7 @@ create table if not exists public.marketplace_seller_listings (
   id uuid primary key default gen_random_uuid(),
   seller_id uuid not null references public.marketplace_sellers(id) on delete restrict,
   variant_id uuid not null references public.marketplace_product_variants(id) on delete restrict,
+  seller_sku text,
   price_irr bigint not null check (price_irr > 0),
   compare_at_price_irr bigint check (compare_at_price_irr is null or compare_at_price_irr >= price_irr),
   status text not null default 'pending_review'
@@ -94,7 +95,8 @@ create table if not exists public.marketplace_seller_listings (
   handling_days smallint not null default 2 check (handling_days between 0 and 60),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  unique (seller_id,variant_id)
+  unique (seller_id,variant_id),
+  unique (seller_id,seller_sku)
 );
 
 create index if not exists marketplace_seller_members_user_idx
