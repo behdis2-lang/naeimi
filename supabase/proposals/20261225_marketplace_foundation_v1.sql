@@ -252,20 +252,40 @@ on public.marketplace_product_variants for all to authenticated
 using (public.marketplace_has_admin_role(array['catalog','operations','superadmin']))
 with check (public.marketplace_has_admin_role(array['catalog','operations','superadmin']));
 
-create policy marketplace_listings_public_read
-on public.marketplace_seller_listings for select to anon,authenticated
-using (
-  status = 'active'
-  and exists (
+create or replace function public.marketplace_listing_is_public(
+  p_seller_id uuid,
+  p_variant_id uuid
+) returns boolean
+language sql stable security definer
+set search_path = ''
+as $function$
+  select exists (
     select 1
     from public.marketplace_sellers s
-    join public.marketplace_product_variants v on v.id = variant_id
-    join public.marketplace_products p on p.id = v.product_id
-    where s.id = seller_id
+    join public.marketplace_seller_listings sl
+      on sl.seller_id = s.id
+    join public.marketplace_product_variants v
+      on v.id = sl.variant_id
+    join public.marketplace_products p
+      on p.id = v.product_id
+    where s.id = p_seller_id
+      and sl.variant_id = p_variant_id
+      and sl.status = 'active'
       and s.status = 'approved'
       and v.is_active = true
       and p.moderation_status = 'published'
-  )
+  );
+$function$;
+
+revoke all on function public.marketplace_listing_is_public(uuid,uuid)
+  from public, anon, authenticated;
+grant execute on function public.marketplace_listing_is_public(uuid,uuid)
+  to anon, authenticated, service_role;
+
+create policy marketplace_listings_public_read
+on public.marketplace_seller_listings for select to anon,authenticated
+using (
+  public.marketplace_listing_is_public(seller_id,variant_id)
 );
 
 create policy marketplace_listings_seller_manage
@@ -294,5 +314,6 @@ commit;
 -- 6) Inventory, reservations, orders, payments, shipping and finance are NOT
 --    included in this foundation proposal.
 -- 7) Explicit table grants are included because default privileges differ by object owner.
--- 8) Before applying: verify helper-function ownership/grants, policy syntax,
+-- 8) Public listing visibility uses a boolean SECURITY DEFINER helper so anon does not need SELECT on private seller records.
+-- 9) Before applying: verify helper-function ownership/grants, policy syntax,
 --    role matrix, RLS tests, baseline and rollback in an isolated staging DB.
