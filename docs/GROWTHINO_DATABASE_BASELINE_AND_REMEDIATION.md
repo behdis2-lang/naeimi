@@ -27,6 +27,9 @@
 
 **نتیجه:** هیچ migration قدیمی یا جدیدی را کورکورانه اجرا نکنیم. ابتدا باید baseline واقعی و تاریخچه قابل اعتماد ساخته شود.
 
+## 1.1) شمارش مستقیم داده‌های فعلی (اصلاح‌شده)
+شمارش read-only مستقیم در 2026-12-25 نشان داد: profiles=3، courses=1، support_tickets=2؛ enrollments، lessons، orders و media_assets هرکدام صفر. پس برخلاف خروجی اولیه فهرست جداول، دیتابیس خالی نیست. هیچ داده‌ای در این بررسی خوانده/ویرایش یا حذف نشده است.
+
 ## 2) موجودیت‌های آموزشی که باید حفظ شوند
 - profiles
 - courses
@@ -50,7 +53,7 @@
 - هیچ user-editable metadata مبنای تشخیص مدیر، مالک فروشگاه یا نقش مالی نباشد.
 
 ## 4) ریسک Storage موجود
-Storage bucket فعلی course-media خصوصی است. policy "Users read permitted media asset files" برای authenticated فقط published بودن ردیف media_assets را بررسی می‌کند و access_level را محدود نمی‌کند. بنابراین احتمال دسترسی بیش از حد به فایل‌های premium وجود دارد.
+Storage bucket فعلی course-media خصوصی است. policy "Users read permitted media asset files" شرط Storage را با EXISTS روی public.media_assets ارزیابی می‌کند؛ خود media_assets نیز RLS فعال دارد و policy خواندن آن access_level و enrollment را بررسی می‌کند. بنابراین از روی متن policy Storage به‌تنهایی نمی‌توان نشت فایل premium را قطعی دانست. آزمون مؤثر با کاربر غیرعضو/عضو/مدیر لازم است.
 - این bucket را برای تصاویر خصوصی فروشنده، اسناد احراز هویت یا فایل‌های خصوصی سفارش دوباره استفاده نکنیم.
 - رسانه عمومی کالا و اسناد خصوصی فروشندگان باید bucket/policy مجزا داشته باشند.
 - policy فعلی آموزشی پیش از تغییر باید با آزمون‌های anon، authenticated غیرعضو، عضو دوره و مدیر بررسی و اصلاح شود.
@@ -59,7 +62,7 @@ Storage bucket فعلی course-media خصوصی است. policy "Users read permi
 P0 — امنیت:
 1. محدودکردن EXECUTE روی public.is_admin() به نقش‌های لازم، بدون شکستن policyهای فعلی.
 2. بازبینی EXECUTE و خروجی admin_list_students().
-3. اصلاح policy خواندن Storage برای media_assets و تفکیک free/premium.
+3. آزمون مؤثر policy خواندن Storage با anon، کاربر واردشده غیرعضو، عضو دوره و مدیر؛ اصلاح فقط در صورت اثبات نقص.
 4. بررسی leaked password protection.
 5. ثبت تست‌های رفتاری RLS برای تمام جداول آموزشی.
 
