@@ -44,6 +44,11 @@
 - media_assets برای course/lesson با FKهای مشخص به courses/lessons متصل است.
 - support_tickets.user_id به auth.users متصل است؛ این جدول مدل قدیمی تیکت است و نباید بی‌بررسی با تیکت مارکت‌پلیس جایگزین شود.
 
+## مجوزها و default privileges مشاهده‌شده
+- روی جداول موجود، authenticated در چند جدول آموزشی مجوزهای SQL از نوع SELECT/INSERT/UPDATE/DELETE دارد؛ anon در جداول عمومی مشخصی مانند courses و content_pages و media_assets مجوز SELECT دارد. این grants به‌تنهایی دسترسی ردیف را تعیین نمی‌کنند؛ RLS همچنان اعمال می‌شود.
+- default privileges برای اشیای آینده متعلق به postgres در public، دسترسی جدول را به postgres و service_role می‌دهد؛ اما default privileges ثبت‌شده برای supabase_admin گسترده‌تر است و anon/authenticated را نیز شامل می‌شود.
+- چون نقش مالک اشیای آینده به مسیر اجرای migration وابسته است، migration رشدینو باید GRANT/REVOKE صریح و حداقلی داشته باشد و به default ACL اتکا نکند.
+
 ## نتیجه معماری
 1. همه جدول‌های فعلی حفظ شوند.
 2. از پیشوند marketplace_ برای جداول دامنه جدید استفاده شود تا نام‌های courses، orders، profiles و support_tickets تداخل نداشته باشند.
