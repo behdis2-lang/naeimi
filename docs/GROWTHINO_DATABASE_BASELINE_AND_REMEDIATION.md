@@ -7,7 +7,7 @@
 
 ## 1) نکته مهم درباره migrationها
 
-در مخزن GitHub پوشه supabase/migrations دارای این 10 فایل است:
+در مخزن GitHub پوشه supabase/migrations دارای این 12 فایل است:
 - 20261117000000_create_chapters.sql
 - 20261117010000_enforce_published_chapter_lessons.sql
 - 20261117020000_section_content_pages.sql
