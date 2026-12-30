@@ -125,3 +125,10 @@
 ## Idempotency key scope
 - Checkout key uniqueness is per customer: `UNIQUE(customer_id, idempotency_key)`.
 - The same key may be used by different customers without cross-customer replay or a global unique-key collision.
+
+
+## Checkout idempotency and cancellation update
+- Checkout idempotency key scope is per customer, not global. A retry by the same customer returns their existing order; another customer using the same key receives an independent order.
+- Cancellation endpoint must authenticate the customer, derive the customer ID from the verified JWT, and call the service-only cancellation RPC.
+- The cancellation RPC refuses while any payment attempt may still complete. The provider adapter must first close or independently verify the payment session as not paid.
+- Cancellation releases only active reservations; it does not decrement physical on-hand stock. Paid orders must enter the refund workflow instead.
