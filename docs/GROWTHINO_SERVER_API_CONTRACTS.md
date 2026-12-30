@@ -132,3 +132,9 @@
 - Cancellation endpoint must authenticate the customer, derive the customer ID from the verified JWT, and call the service-only cancellation RPC.
 - The cancellation RPC refuses while any payment attempt may still complete. The provider adapter must first close or independently verify the payment session as not paid.
 - Cancellation releases only active reservations; it does not decrement physical on-hand stock. Paid orders must enter the refund workflow instead.
+
+
+## Payment expiry guard
+- The reservation-expiry worker does not release inventory for orders with an `initiated`, `pending`, or `verification_required` payment attempt.
+- A trusted provider adapter must query the gateway server-to-server and mark the attempt failed/expired before the expiry worker can release the reservation.
+- Unknown/mismatched payment outcomes remain in reconciliation; do not auto-expire them or release inventory.
