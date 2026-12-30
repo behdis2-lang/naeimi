@@ -27,7 +27,7 @@ declare
   v_remaining bigint;
   v_take bigint;
   v_subtotal bigint := 0;
-  v_line_total bigint;
+  v_line_total numeric;
   v_seller_order_id uuid;
   v_item_id uuid;
   v_reservation_key text;
@@ -82,18 +82,18 @@ begin
   -- Reject malformed lines and duplicate listing IDs before taking stock.
   if exists (
     select 1
-    from jsonb_array_elements(p_lines) x
-    where jsonb_typeof(x) <> 'object'
-       or coalesce(x->>'listing_id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-       or coalesce(x->>'quantity','') !~ '^[1-9][0-9]{0,8}$'
+    from jsonb_array_elements(p_lines) as e(value)
+    where jsonb_typeof(e.value) <> 'object'
+       or coalesce(e.value->>'listing_id','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+       or coalesce(e.value->>'quantity','') !~ '^[1-9][0-9]{0,8}$'
   ) then
     raise exception using errcode = '22023', message = 'malformed_cart_line';
   end if;
 
   if exists (
     select (x->>'listing_id')::uuid
-    from jsonb_array_elements(p_lines) x
-    group by (x->>'listing_id')::uuid
+    from jsonb_array_elements(p_lines) as e(value)
+    group by (e.value->>'listing_id')::uuid
     having count(*) > 1
   ) then
     raise exception using errcode = '22023', message = 'duplicate_listing_in_cart';
@@ -104,8 +104,8 @@ begin
   perform b.id
   from public.marketplace_inventory_balances b
   join (
-    select (x->>'listing_id')::uuid as listing_id
-    from jsonb_array_elements(p_lines) x
+    select (e.value->>'listing_id')::uuid as listing_id
+    from jsonb_array_elements(p_lines) as e(value)
   ) requested on requested.listing_id = b.listing_id
   join public.marketplace_warehouses w on w.id = b.warehouse_id and w.status = 'active'
   order by b.id
@@ -147,11 +147,11 @@ begin
       raise exception using errcode = 'P0001', message = 'insufficient_stock';
     end if;
 
-    v_line_total := v_listing.price_irr * v_quantity;
+    v_line_total := v_listing.price_irr::numeric * v_quantity::numeric;
     if v_line_total > 9000000000000000 then
       raise exception using errcode = '22003', message = 'line_total_overflow';
     end if;
-    v_subtotal := v_subtotal + v_line_total;
+    v_subtotal := (v_subtotal::numeric + v_line_total)::bigint;
     if v_subtotal > 9000000000000000 then
       raise exception using errcode = '22003', message = 'cart_total_overflow';
     end if;
@@ -193,7 +193,7 @@ begin
       commission_irr, seller_net_irr, commission_snapshot
     ) values (
       v_order_id, v_seller_key::uuid, 'pending_payment',
-      v_seller_subtotal, 0, 0, v_seller_subtotal,
+      v_seller_subtotal, 0, 0, 0,
       jsonb_build_object('commission_status','not_calculated')
     );
   end loop;
