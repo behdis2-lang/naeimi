@@ -45,11 +45,11 @@ begin
      or length(p_idempotency_key) > 160 then
     raise exception using errcode = '22023', message = 'invalid_idempotency_key';
   end if;
-  if jsonb_typeof(p_lines) <> 'array' or jsonb_array_length(p_lines) = 0
+  if p_lines is null or jsonb_typeof(p_lines) <> 'array' or jsonb_array_length(p_lines) = 0
      or jsonb_array_length(p_lines) > 50 then
     raise exception using errcode = '22023', message = 'invalid_cart_lines';
   end if;
-  if jsonb_typeof(p_shipping_address_snapshot) <> 'object'
+  if p_shipping_address_snapshot is null or jsonb_typeof(p_shipping_address_snapshot) <> 'object'
      or p_shipping_address_snapshot = '{}'::jsonb then
     raise exception using errcode = '22023', message = 'invalid_shipping_address';
   end if;
@@ -331,6 +331,6 @@ commit;
 -- 5) Inject a failure after the first reservation; the entire transaction must roll back.
 -- 6) Test multi-warehouse split allocation, inactive warehouses and seller isolation.
 -- 7) Prevent concurrent balance-row creation during checkout; warehouse balance provisioning must use the same listing-level lock protocol.
--- 7) Confirm commission and shipping calculation policies before charging customers.
--- 8) Payment verification and reservation commit/release are separate server-only RPCs.
--- 9) This proposal has not been executed against Supabase and must not be deployed as-is.
+-- 8) Confirm commission and shipping calculation policies before charging customers.
+-- 9) Payment verification and reservation commit/release are separate server-only RPCs.
+-- 10) This proposal has not been executed against Supabase and must not be deployed as-is.
