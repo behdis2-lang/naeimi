@@ -43,6 +43,22 @@
 - هیچ merge به main یا deploy سایت اصلی انجام نشده است.
 - تمام رابط‌ها داده آزمایشی دارند و با refresh ممکن است reset شوند.
 
+## اسکلت API سمت سرور (ثبت‌شده، deploy نشده)
+مسیر: `supabase/functions/marketplace-api/`
+- `index.ts`: health endpoint و مسیرهای محافظت‌شده با اعتبارسنجی JWT؛ مسیرهای عملیاتی عمداً پاسخ 501 می‌دهند تا RPC و کنترل مالکیت واقعاً پیاده‌سازی و آزموده شوند.
+- `_shared/http.ts`: پاسخ JSON و CORS مبتنی بر allowlist محیطی.
+- `_shared/validation.ts`: اعتبارسنجی UUID، کلید idempotency و JSON object.
+- `tests/validation_test.ts`: تست‌های واحد پایه.
+- `deno.json`: نسخه pin شده Supabase JS.
+این اسکلت هیچ service-role secret ندارد و از آن استفاده نمی‌کند. متغیرهای محیطی لازم برای اجرا: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `ALLOWED_ORIGINS`. این فایل‌ها فقط در GitHub ثبت شده‌اند؛ نه تست Deno در محیط واقعی اجرا شده و نه Edge Function deploy شده است.
+
+## یافته‌های ممیزی فنی 2026-12-30
+- فهرست جداول فعلی Supabase فقط ساختار آموزشی را نشان می‌دهد؛ ستون `profiles.role` همچنان فقط `student/admin` است و نباید برای نقش‌های فروشگاهی دستکاری شود.
+- فهرست migrationهای Supabase خالی برگشت و جدول `supabase_migrations.schema_migrations` در بررسی خواندنی پیدا نشد؛ بنابراین baseline و تاریخچه migration هنوز قابل اتکا نیست.
+- هیچ Edge Function فعالی در پروژه دیده نشد.
+- در سه SQL proposal، نام‌های اصلی وابستگی انبار/سفارش با هم هم‌خوان هستند: `marketplace_warehouses` و `marketplace_inventory_reservations` در inventory و ارجاع آن‌ها در commerce؛ FK اختیاری `order_id` به `marketplace_orders` در proposal سفارش تعریف می‌شود.
+- Security Advisor همچنان هشدار leaked-password protection، دو SECURITY DEFINER قدیمی قابل اجرا برای authenticated، سه RLS initplan و ۱۳ مورد multiple permissive policies را گزارش می‌کند. این هشدارها متعلق به سطح فعلی پروژه‌اند و قبل از تغییر باید سیاست‌های آموزشی موجود جداگانه بررسی شوند.
+
 ## کارهای باقی‌مانده برای اجرای واقعی
 1. تثبیت baseline و migration tracking و تهیه backup/restore plan.
 2. بازبینی و یکپارچه‌سازی سه proposal و اصلاح هر mismatch.
