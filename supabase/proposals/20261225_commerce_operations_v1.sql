@@ -60,26 +60,34 @@ create table if not exists public.marketplace_order_items (
 -- Integrity hardening: prevent an order item from pointing to a seller order
 -- or listing that belongs to a different order/seller/variant.
 -- Composite unique keys are intentional FK targets, even where an ID is
--- independently unique.
-alter table public.marketplace_seller_orders
-  add constraint marketplace_seller_orders_id_order_seller_uq
-  unique (id, order_id, seller_id);
-
-alter table public.marketplace_seller_listings
-  add constraint marketplace_seller_listings_id_seller_variant_uq
-  unique (id, seller_id, variant_id);
-
-alter table public.marketplace_order_items
-  add constraint marketplace_order_items_seller_order_consistency_fk
-  foreign key (seller_order_id, order_id, seller_id)
-  references public.marketplace_seller_orders (id, order_id, seller_id)
-  on delete restrict;
-
-alter table public.marketplace_order_items
-  add constraint marketplace_order_items_listing_consistency_fk
-  foreign key (listing_id, seller_id, variant_id)
-  references public.marketplace_seller_listings (id, seller_id, variant_id)
-  on delete restrict;
+-- independently unique. Guarded for safe re-application of this proposal.
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'marketplace_seller_orders_id_order_seller_uq') then
+    alter table public.marketplace_seller_orders
+      add constraint marketplace_seller_orders_id_order_seller_uq
+      unique (id, order_id, seller_id);
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'marketplace_seller_listings_id_seller_variant_uq') then
+    alter table public.marketplace_seller_listings
+      add constraint marketplace_seller_listings_id_seller_variant_uq
+      unique (id, seller_id, variant_id);
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'marketplace_order_items_seller_order_consistency_fk') then
+    alter table public.marketplace_order_items
+      add constraint marketplace_order_items_seller_order_consistency_fk
+      foreign key (seller_order_id, order_id, seller_id)
+      references public.marketplace_seller_orders (id, order_id, seller_id)
+      on delete restrict;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'marketplace_order_items_listing_consistency_fk') then
+    alter table public.marketplace_order_items
+      add constraint marketplace_order_items_listing_consistency_fk
+      foreign key (listing_id, seller_id, variant_id)
+      references public.marketplace_seller_listings (id, seller_id, variant_id)
+      on delete restrict;
+  end if;
+end $$;
 
 create table if not exists public.marketplace_payment_attempts (
  id uuid primary key default gen_random_uuid(),
