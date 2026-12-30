@@ -9,6 +9,8 @@ const ROUTES_NOT_READY = new Set([
   "/shipments/update",
   "/returns/create",
   "/refunds/create",
+  "/inventory/adjust",
+  "/inventory/transfer",
 ]);
 
 Deno.serve(async (req: Request): Promise<Response> => {
