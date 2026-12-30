@@ -107,3 +107,13 @@
 - Added QA coverage and API contract for cancellation and customer-scoped idempotency.
 - These are branch-only proposals and documentation. No SQL was applied to the live Supabase project; no gateway, Edge Function, deployment, merge, or paid upgrade was performed.
 - Local PostgreSQL/Deno/Docker executables are unavailable in the current environment, so SQL/runtime tests have not been executed. Staging validation remains a mandatory gate.
+
+
+## 2026-12-30 consistency hardening
+- Order idempotency is now customer-scoped in the commerce schema proposal, matching checkout's advisory lock and replay lookup.
+- Checkout rejects a NULL reservation TTL.
+- Reservation expiry now pre-locks affected balances in deterministic balance-ID order, matching checkout, payment commit and customer cancellation.
+- Verified-payment replay is checked before mismatch handling, preventing a duplicate altered callback from downgrading an already verified payment attempt.
+- Provider reference input is bounded and rejects leading/trailing whitespace and control characters.
+- Added unpaid-order cancellation proposal with strict ownership check and payment-session guard.
+- All SQL remains proposal-only; no live schema changes, tests, gateway integration, deployment or spending occurred.
