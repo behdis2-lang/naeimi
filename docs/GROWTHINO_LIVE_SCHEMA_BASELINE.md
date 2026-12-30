@@ -55,3 +55,15 @@
 3. هویت مشترک فقط از auth.users استفاده کند؛ نقش‌های فروشگاهی در جداول مستقل قرار بگیرند.
 4. قیمت‌های فروشگاهی قرارداد واحد روشن داشته باشند؛ پیش‌نویس فاز اول مقدار را به صورت integer ریال (IRR) ذخیره و در رابط به تومان نمایش می‌دهد.
 5. این baseline هنوز جایگزین backup کامل و schema dump قابل بازیابی نیست؛ پیش از DDL باید backup/restore و migration tracking مستقل تعیین شود.
+
+
+## Live read-only recheck — 2026-12-30
+- Supabase project remains `ACTIVE_HEALTHY`, PostgreSQL 17.11.0.019, organization plan Free.
+- Direct exact row counts at audit time: profiles 3; courses 1; content_pages 11; support_tickets 2; enrollments 0; lessons 0; orders 0; lesson_progress 0; media_assets 0; chapters 0.
+- No `marketplace_%` tables or `marketplace_%` SQL functions currently exist in the live `public` schema. Marketplace SQL in this repository is still proposal-only.
+- No Edge Functions are deployed in the project.
+- The live schema still has the original educational `orders` table and the original `profiles.role` constraint (`student`/ `admin`). Marketplace orders and seller roles must remain separate; do not repurpose these tables/columns.
+- The generated live TypeScript schema confirms the existing educational tables and columns. This is a current schema snapshot, not a backup or restore artifact.
+- Security issue snapshot: leaked-password protection disabled; two SECURITY DEFINER functions callable by authenticated; three auth-initplan performance findings; 13 multiple-permissive-policy findings; six unindexed foreign keys. These are findings to assess, not proof of data exposure.
+- `is_admin()` is referenced by current RLS policies and its body checks the caller's profile role. Revoking authenticated EXECUTE blindly would break those policies. `admin_list_students()` also contains an internal caller-role check. Any permission change must preserve these controls and be regression-tested.
+- All checks above were read-only. No table, row, policy, function, auth setting, index, or storage object was modified.
