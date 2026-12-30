@@ -30,17 +30,39 @@ revoke all on public.marketplace_product_media from anon,authenticated;
 -- Buckets are intentionally named and separated by data sensitivity.
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values
- ('marketplace-product-images','marketplace-product-images',true,5242880,
+ ('marketplace-product-images','marketplace-product-images',false,5242880,
   array['image/jpeg','image/png','image/webp','image/avif']),
  ('marketplace-seller-documents','marketplace-seller-documents',false,10485760,
   array['application/pdf','image/jpeg','image/png'])
 on conflict (id) do nothing;
 
--- Public image reads are permitted only from the dedicated public product-image bucket.
+-- Product images are stored privately; only approved media for a published product
+-- with at least one currently public seller listing is readable.
 drop policy if exists marketplace_product_images_public_read on storage.objects;
 create policy marketplace_product_images_public_read
 on storage.objects for select to anon,authenticated
-using (bucket_id='marketplace-product-images');
+using (
+  bucket_id='marketplace-product-images'
+  and exists (
+    select 1
+    from public.marketplace_product_media pm
+    join public.marketplace_products p on p.id=pm.product_id
+    where pm.storage_path=name
+      and pm.moderation_status='approved'
+      and p.moderation_status='published'
+      and exists (
+        select 1
+        from public.marketplace_seller_listings sl
+        where sl.variant_id=coalesce(pm.variant_id,sl.variant_id)
+          and public.marketplace_listing_is_public(sl.seller_id,sl.variant_id)
+          and exists (
+            select 1
+            from public.marketplace_product_variants v
+            where v.id=sl.variant_id and v.product_id=pm.product_id
+          )
+      )
+  )
+);
 
 -- Authenticated seller upload is restricted to their own seller UUID folder.
 -- First path segment must be seller_id; second segment must be product_id.
