@@ -9,16 +9,20 @@ create or replace function public.marketplace_public_inventory_availability(
   available_quantity bigint,
   stock_state text
 )
-language sql
+language plpgsql
 stable
 security definer
 set search_path = ''
 as $function$
+begin
+  if coalesce(pg_catalog.cardinality(p_listing_ids), 0) > 200 then
+    raise exception using errcode = '22023', message = 'too_many_listing_ids';
+  end if;
+  return query
   with requested as (
-    select distinct x as listing_id
-    from pg_catalog.unnest(coalesce(p_listing_ids, array[]::uuid[])) as x
-    where x is not null
-    limit 200
+    select distinct u.listing_id
+    from pg_catalog.unnest(coalesce(p_listing_ids, array[]::uuid[])) as u(listing_id)
+    where u.listing_id is not null
   ),
   eligible as (
     select r.listing_id
@@ -42,6 +46,7 @@ as $function$
            else 'in_stock'
          end
   from stock s;
+end;
 $function$;
 
 revoke all on function public.marketplace_public_inventory_availability(uuid[])
