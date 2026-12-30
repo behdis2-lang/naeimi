@@ -111,6 +111,19 @@ begin
   order by b.id
   for update of b;
 
+  -- Lock listing/catalog rows in stable order so price/status cannot change mid-checkout.
+  perform sl.id
+  from public.marketplace_seller_listings sl
+  join public.marketplace_sellers s on s.id = sl.seller_id
+  join public.marketplace_product_variants v on v.id = sl.variant_id
+  join public.marketplace_products p on p.id = v.product_id
+  where sl.id in (
+    select (e.value->>'listing_id')::uuid
+    from jsonb_array_elements(p_lines) as e(value)
+  )
+  order by sl.id
+  for share of sl, s, v, p;
+
   -- Validate every listing and aggregate availability before writing any order.
   for v_line in select value from jsonb_array_elements(p_lines)
   loop
@@ -317,6 +330,7 @@ commit;
 -- 4) Retry same customer + idempotency key; exactly one order/reservation set.
 -- 5) Inject a failure after the first reservation; the entire transaction must roll back.
 -- 6) Test multi-warehouse split allocation, inactive warehouses and seller isolation.
+-- 7) Prevent concurrent balance-row creation during checkout; warehouse balance provisioning must use the same listing-level lock protocol.
 -- 7) Confirm commission and shipping calculation policies before charging customers.
 -- 8) Payment verification and reservation commit/release are separate server-only RPCs.
 -- 9) This proposal has not been executed against Supabase and must not be deployed as-is.
