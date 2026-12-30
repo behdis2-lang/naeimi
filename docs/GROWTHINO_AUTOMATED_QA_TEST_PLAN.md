@@ -161,3 +161,13 @@
 12. آزمون‌ها ثابت کنند anon/authenticated امکان اجرای مستقیم هیچ‌یک از RPCهای privileged را ندارند.
 13. قبل از فراخوانی commit، adapter اختصاصی درگاه باید امضا/توکن، merchant reference، مبلغ، currency و وضعیت نهایی را server-to-server تأیید کند.
 14. تا زمانی که درگاه مشخص و adapter واقعی پیاده نشده، هیچ callback یا پرداختی نباید به این RPC برسد.
+
+
+## Customer-scoped checkout idempotency and cancellation (2026-12-30)
+- Checkout idempotency is scoped by the pair `(customer_id, idempotency_key)`; two different customers may safely use the same client-generated key without colliding or receiving one another's order response.
+- Added `marketplace_cancel_pending_order(order_id, customer_id, reason)` as a service-role-only proposal RPC.
+- Negative tests: customer ownership mismatch; cancellation of paid/non-pending orders; cancellation while a payment attempt remains initiated/pending/verification_required.
+- Positive tests: release active reservations exactly once; preserve on_hand; write one idempotent release movement per reservation; mark parent and pending seller orders cancelled; repeat cancellation is an idempotent replay.
+- Concurrency tests: cancellation racing with payment commit; cancellation racing with expiry; inject a failure mid-release and verify full transaction rollback.
+- The Edge Function must derive customer_id from the verified JWT. It must not accept a customer ID from the request body.
+- All tests remain planned, not executed; no database proposal has been applied.
