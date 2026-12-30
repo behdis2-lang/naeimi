@@ -27,7 +27,7 @@ begin
   if p_balance_id is null or p_on_hand_delta is null or p_on_hand_delta = 0 then
     raise exception using errcode = '22023', message = 'invalid_inventory_delta';
   end if;
-  if p_movement_type not in ('receive','adjustment','damage','restock') then
+  if p_movement_type is null or p_movement_type not in ('receive','adjustment','damage','restock') then
     raise exception using errcode = '22023', message = 'unsupported_movement_type';
   end if;
   if p_reason is null or length(btrim(p_reason)) < 4 or length(p_reason) > 500 then
@@ -64,16 +64,19 @@ begin
     );
   end if;
 
-  select b.*, sl.seller_id
-    into v_balance, v_seller_id
+  select b.*
+    into v_balance
   from public.marketplace_inventory_balances b
-  join public.marketplace_seller_listings sl on sl.id = b.listing_id
   where b.id = p_balance_id
-  for update of b;
+  for update;
 
   if not found then
     raise exception using errcode = 'P0002', message = 'inventory_balance_not_found';
   end if;
+
+  select sl.seller_id into v_seller_id
+  from public.marketplace_seller_listings sl
+  where sl.id = v_balance.listing_id;
 
   if not (
     public.marketplace_has_admin_role(array['warehouse','operations','superadmin'])
