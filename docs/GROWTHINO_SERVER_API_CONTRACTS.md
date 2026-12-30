@@ -113,3 +113,15 @@
 - این RPC خودش امضا/توکن درگاه را بررسی نمی‌کند؛ اتصال درگاه و adapter اختصاصی هنوز ساخته نشده‌اند.
 
 **محدودیت اجرا:** این دو تابع proposal هستند. هنوز SQL روی Supabase اجرا نشده، محیط PostgreSQL محلی در دسترس نبود و تست concurrency/rollback اجرا نشده است. پیش از اجرا باید ترتیب قفل‌ها، رفتار callback دیررس، سیاست تلاش‌های پرداخت چندگانه، reconciliation و تست‌های ایزوله بازبینی شوند.
+
+
+## Unpaid order cancellation
+- Server endpoint: authenticated customer requests cancellation for an order they own.
+- Edge Function validates JWT and derives customer_id from claims; client-supplied customer IDs are ignored/rejected.
+- Before invoking `marketplace_cancel_pending_order`, the server must ensure any external payment session is closed or independently verified as not paid. The RPC refuses cancellation while an attempt is `initiated`, `pending`, or `verification_required`.
+- The RPC releases active inventory reservations atomically, leaves on_hand unchanged, marks order and pending seller orders cancelled, and is idempotent.
+- Paid orders use a separate refund/return workflow and must never be routed through this cancellation endpoint.
+
+## Idempotency key scope
+- Checkout key uniqueness is per customer: `UNIQUE(customer_id, idempotency_key)`.
+- The same key may be used by different customers without cross-customer replay or a global unique-key collision.
