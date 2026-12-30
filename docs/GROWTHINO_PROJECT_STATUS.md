@@ -135,3 +135,10 @@
 - No marketplace tables/functions exist in live public schema; no Edge Function is deployed. All marketplace schema and RPCs remain unexecuted proposals.
 - `is_admin()` is required by current RLS policies. Its EXECUTE permission must not be revoked until an alternative policy-safe design is prepared and tested. `admin_list_students()` checks the caller's profile role internally.
 - Current advisor findings are documented without blind policy/index changes. No live changes were made.
+
+
+## Legacy database performance follow-up
+- Added proposal-only covering indexes for six live unindexed foreign keys, based on the exact current advisor findings and index catalog.
+- Added proposal-only, semantics-preserving auth.uid() initplan optimization for the three live RLS performance findings.
+- These proposals deliberately do not drop existing indexes, merge permissive policies, or revoke `is_admin()` execution because existing RLS policies depend on it.
+- No live SQL was applied. Controlled test and query-plan comparison are still required.
