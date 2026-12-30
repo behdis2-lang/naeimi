@@ -92,3 +92,12 @@
 
 ## 7) اجرای تست
 این ماتریس باید ابتدا در محیط آزمایشی/fixture اجرا شود. هیچ fixture، کاربر آزمایشی، bucket یا policy جدیدی در پروژه فعلی ایجاد نشده است.
+
+
+## Verified live project state — 2026-12-30
+- Marketplace-prefixed tables and SQL functions are absent from the live public schema; the planned marketplace schema has not been applied.
+- No Edge Functions are deployed.
+- Existing course/site data counts were checked directly: 3 profiles, 1 course, 11 content pages, 2 support tickets; the remaining listed educational tables currently contain 0 rows.
+- `is_admin()` is used by multiple existing RLS policies. A direct revoke would break the existing educational authorization path; preserve it unless a tested replacement is supplied.
+- `admin_list_students()` includes an internal admin-role predicate, but the security advisor still flags authenticated EXECUTE on SECURITY DEFINER. Keep this under review and test admin/non-admin behavior before changing grants.
+- No fixtures or policy edits were made in production as part of this audit.
