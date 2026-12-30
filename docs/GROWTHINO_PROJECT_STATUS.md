@@ -123,3 +123,8 @@
 - Reservation expiry now skips orders with any `initiated`, `pending`, or `verification_required` payment attempt.
 - The expiry worker no longer marks payment attempts expired on its own. Only a trusted provider adapter, after authoritative server-to-server reconciliation, may mark an attempt failed/expired.
 - This prevents stock release while an external payment may still settle and preserves the `verification_required` review state.
+
+
+## Provider-neutral payment adapter contract
+- Added `docs/GROWTHINO_PAYMENT_GATEWAY_ADAPTER_CONTRACT.md` defining server-side session creation, signed callback verification, independent provider inquiry, reconciliation, refund boundaries, state transitions and acceptance tests.
+- No payment provider was chosen or connected. Payment initiation remains disabled until provider eligibility and merchant onboarding are confirmed.
