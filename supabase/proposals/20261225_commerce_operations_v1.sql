@@ -15,12 +15,13 @@ create table if not exists public.marketplace_orders (
  total_irr bigint not null check(total_irr >= 0),
  shipping_address_snapshot jsonb not null,
  pricing_snapshot jsonb not null,
- idempotency_key text not null unique,
+ idempotency_key text not null,
  expires_at timestamptz,
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now(),
  check(total_irr = subtotal_irr - discount_irr + shipping_irr),
- check(discount_irr <= subtotal_irr)
+ check(discount_irr <= subtotal_irr),
+ unique(customer_id,idempotency_key)
 );
 
 create table if not exists public.marketplace_seller_orders (
