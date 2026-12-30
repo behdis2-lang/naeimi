@@ -98,3 +98,21 @@
 23. expire job فقط reservationهای active و منقضی را در batch محدود آزاد کند.
 24. ثبت هر movement باید actor، زمان، علت، مرجع و idempotency key (در عملیات مربوط) داشته باشد.
 25. جمع on_hand، reserved و unavailable پس از هر عملیات با قیود DB سازگار بماند.
+
+
+## آزمون‌های سفارش، پرداخت، ارسال و مرجوعی
+26. سفارش اصلی با دو seller order برای دو فروشنده ساخته شود و هر فروشنده فقط سفارش فرعی خود را بخواند.
+27. تغییر مبلغ، seller_id، customer_id یا quantity در payload مرورگر نادیده گرفته یا رد شود؛ سرور snapshot را محاسبه کند.
+28. checkout چندقلمی در صورت کمبود موجودی یک قلم، هیچ order/reservation ناقصی باقی نگذارد.
+29. کلید idempotency برابر با payload برابر یک سفارش بسازد؛ همان کلید با payload متفاوت conflict بدهد.
+30. redirect موفق بدون callback معتبر وضعیت paid ایجاد نکند.
+31. callback با مبلغ، currency، provider reference یا order نامعتبر رد شود.
+32. callback تکراری یا out-of-order باعث commit دوباره موجودی نشود.
+33. seller A نتواند سفارش یا shipment فروشنده B را بخواند یا تغییر دهد.
+34. shipment فقط از state transition مجاز عبور کند و هر تغییر event ثبت کند.
+35. مرجوعی با quantity بیشتر از مقدار خریداری‌شده منهای مرجوعی پذیرفته‌شده رد شود.
+36. کالای مرجوعی تا inspection و تصمیم resellable به available افزوده نشود.
+37. refund تکراری یا بیش از مبلغ captureشده باقی‌مانده رد شود.
+38. refund موفق بدون restock خودکار انجام‌پذیر باشد؛ این دو جریان مستقل‌اند.
+39. مغایرت مبلغ درگاه و مبلغ داخلی به صف reconciliation برود و پرداخت خودکار انجام نشود.
+40. دسترسی مستقیم anon/authenticated به جداول مالی و audit در baseline fail-closed باشد.
