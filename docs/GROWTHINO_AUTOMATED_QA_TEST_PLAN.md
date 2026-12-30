@@ -196,3 +196,10 @@
 - Timeout/unknown outcome preserves reservations; only confirmed non-payment may mark an attempt failed/expired and permit reservation expiry.
 - Late success after order expiry/cancellation must enter reconciliation/refund review and must not silently consume stock.
 - These are acceptance requirements only; no provider integration or live payment test exists.
+
+
+## Existing educational database performance proposals — 2026-12-30
+- Added `supabase/proposals/20261230_legacy_fk_indexes_v1.sql` for six confirmed unindexed foreign keys: enrollments.course_id; lessons(chapter_id,course_id); lessons.course_id; media_assets.created_by; orders.course_id; orders.student_id.
+- Added `supabase/proposals/20261230_legacy_rls_initplan_optimization_v1.sql` to wrap auth.uid() in scalar SELECTs for the three exact advisor findings: profiles own-profile SELECT, support-ticket INSERT, and student media SELECT.
+- RLS acceptance requires identical anonymous, non-enrolled, enrolled, admin, profile-owner and ticket-submission behavior. Existing admin policies remain separate; no policy is dropped or merged.
+- No index, policy, or database object was changed in the live project. Both SQL files are unexecuted proposals.
