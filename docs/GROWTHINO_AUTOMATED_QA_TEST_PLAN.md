@@ -228,3 +228,5 @@
 - گزارش داخلی فقط برای owner/manager/inventory و warehouse/operations/superadmin باشد؛ catalog-only و orders-only رد شوند.
 - pagination خارج از حد رد شود و نسخه balance برای تشخیص به‌روزرسانی هم‌زمان برگردد.
 - هیچ‌یک از تست‌ها تا اجرای کنترل‌شده در PostgreSQL ایزوله، اجراشده تلقی نشود.
+
+- در RPC اصلاح موجودی، receive/restock با delta منفی و damage با delta مثبت رد شود؛ adjustment تنها نوعی است که می‌تواند در هر دو جهت تغییر کند.
