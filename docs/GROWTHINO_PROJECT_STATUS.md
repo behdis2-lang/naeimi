@@ -174,3 +174,10 @@
 ## Inventory validation hardening (2026-12-30)
 - Adjustment RPC now rejects directionally invalid movements: receive/restock must increase on-hand; damage must decrease it; generic adjustment may move either direction.
 - QA acceptance coverage updated. SQL remains proposal-only and unexecuted.
+
+
+## Product media and seller document storage (2026-12-30)
+- Added proposal-only media metadata table and separated storage buckets for product images and private seller verification documents.
+- Product image bucket is private; read access is gated by approved media, published product and a currently public listing. Seller document bucket has no public read policy; operations/superadmin review access only.
+- Seller uploads are scoped by seller UUID folder and role; media metadata approval remains a separate server-side step.
+- Added storage security acceptance tests. No storage bucket or policy was created on live Supabase; proposal requires isolated staging review and does not touch educational media.
