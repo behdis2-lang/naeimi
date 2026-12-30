@@ -171,3 +171,13 @@
 - Concurrency tests: cancellation racing with payment commit; cancellation racing with expiry; inject a failure mid-release and verify full transaction rollback.
 - The Edge Function must derive customer_id from the verified JWT. It must not accept a customer ID from the request body.
 - All tests remain planned, not executed; no database proposal has been applied.
+
+
+## Additional regression cases — 2026-12-30
+- Checkout rejects a NULL reservation TTL rather than creating a pending order with a NULL expiry.
+- Two different customers may use the same idempotency key; same-customer retries return only that customer's original order.
+- Expiry, verified-payment commit, checkout and cancellation acquire affected inventory balance rows in deterministic balance-ID order after the parent order/reservation locks.
+- A duplicate callback for an already-paid order returns an idempotent replay and cannot downgrade the verified payment attempt, even if a later duplicate carries altered amount data.
+- A changed provider reference on a previously verified attempt is rejected; provider reference is trimmed, bounded and rejects control characters.
+- Expiry/cancellation/commit race tests must verify no deadlock, double release, double sale or oversell under concurrent workers.
+- These are authored regression tests; they have not been executed because a PostgreSQL/Deno test runtime is unavailable in this environment.
