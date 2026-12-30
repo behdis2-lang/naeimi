@@ -116,3 +116,11 @@
 38. refund موفق بدون restock خودکار انجام‌پذیر باشد؛ این دو جریان مستقل‌اند.
 39. مغایرت مبلغ درگاه و مبلغ داخلی به صف reconciliation برود و پرداخت خودکار انجام نشود.
 40. دسترسی مستقیم anon/authenticated به جداول مالی و audit در baseline fail-closed باشد.
+
+## کنترل یکپارچگی ارجاع‌های سفارش و فروشنده (افزوده‌شده 2026-12-30)
+- ساخت order_item با seller_order_id متعلق به order دیگری باید با FK مرکب رد شود.
+- ساخت order_item با seller_id متفاوت از seller_order باید رد شود.
+- ساخت order_item با listing_id متعلق به فروشنده دیگر باید رد شود.
+- ساخت order_item با variant_id متفاوت از variant ثبت‌شده در listing باید رد شود.
+- درج معتبر با تطابق هم‌زمان order_id، seller_id، seller_order_id، listing_id و variant_id باید پذیرفته شود.
+- آزمون‌ها باید روی دیتابیس تست مجزا اجرا شوند؛ تا قبل از ایجاد محیط تست و تصویب migration، هیچ‌کدام روی پروژه زنده اجرا نشوند.
