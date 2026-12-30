@@ -128,3 +128,10 @@
 ## Provider-neutral payment adapter contract
 - Added `docs/GROWTHINO_PAYMENT_GATEWAY_ADAPTER_CONTRACT.md` defining server-side session creation, signed callback verification, independent provider inquiry, reconciliation, refund boundaries, state transitions and acceptance tests.
 - No payment provider was chosen or connected. Payment initiation remains disabled until provider eligibility and merchant onboarding are confirmed.
+
+
+## Verified live baseline — 2026-12-30
+- Current live educational data counts: profiles 3; courses 1; content_pages 11; support_tickets 2; all other existing public educational tables listed in the audit have 0 rows.
+- No marketplace tables/functions exist in live public schema; no Edge Function is deployed. All marketplace schema and RPCs remain unexecuted proposals.
+- `is_admin()` is required by current RLS policies. Its EXECUTE permission must not be revoked until an alternative policy-safe design is prepared and tested. `admin_list_students()` checks the caller's profile role internally.
+- Current advisor findings are documented without blind policy/index changes. No live changes were made.
