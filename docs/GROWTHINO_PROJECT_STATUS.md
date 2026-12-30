@@ -117,3 +117,9 @@
 - Provider reference input is bounded and rejects leading/trailing whitespace and control characters.
 - Added unpaid-order cancellation proposal with strict ownership check and payment-session guard.
 - All SQL remains proposal-only; no live schema changes, tests, gateway integration, deployment or spending occurred.
+
+
+## Payment expiry safety correction
+- Reservation expiry now skips orders with any `initiated`, `pending`, or `verification_required` payment attempt.
+- The expiry worker no longer marks payment attempts expired on its own. Only a trusted provider adapter, after authoritative server-to-server reconciliation, may mark an attempt failed/expired.
+- This prevents stock release while an external payment may still settle and preserves the `verification_required` review state.
