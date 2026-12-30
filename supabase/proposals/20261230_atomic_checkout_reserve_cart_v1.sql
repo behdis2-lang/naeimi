@@ -53,7 +53,7 @@ begin
      or p_shipping_address_snapshot = '{}'::jsonb then
     raise exception using errcode = '22023', message = 'invalid_shipping_address';
   end if;
-  if p_reservation_ttl_seconds < 300 or p_reservation_ttl_seconds > 1800 then
+  if p_reservation_ttl_seconds is null or p_reservation_ttl_seconds < 300 or p_reservation_ttl_seconds > 1800 then
     raise exception using errcode = '22023', message = 'invalid_reservation_ttl';
   end if;
 
