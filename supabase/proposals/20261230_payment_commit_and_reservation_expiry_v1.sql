@@ -35,6 +35,16 @@ begin
     where o.status = 'pending_payment'
       and o.expires_at is not null
       and o.expires_at <= v_now
+      -- Do not release stock while a gateway attempt may still settle or
+      -- requires reconciliation. A trusted provider adapter must first mark
+      -- initiated/pending attempts failed or expired after server-side lookup.
+      -- verification_required is deliberately never auto-expired.
+      and not exists (
+        select 1
+        from public.marketplace_payment_attempts pa
+        where pa.order_id = o.id
+          and pa.status in ('initiated','pending','verification_required')
+      )
     order by o.expires_at, o.id
     for update skip locked
     limit p_batch_size
@@ -98,11 +108,6 @@ begin
 
       v_reservations := v_reservations + 1;
     end loop;
-
-    update public.marketplace_payment_attempts
-    set status = 'expired', updated_at = v_now
-    where order_id = v_order.id
-      and status in ('initiated','pending','verification_required');
 
     update public.marketplace_seller_orders
     set status = 'cancelled', updated_at = v_now
