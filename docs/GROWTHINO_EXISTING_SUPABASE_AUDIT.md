@@ -104,3 +104,13 @@
 
 ## 7) تصمیم‌های اجرا نشده
 این ممیزی هیچ‌یک از یافته‌ها را اصلاح نکرده است. به‌دلیل اثر احتمالی بر سایت آموزشی و حساسیت امنیتی، هیچ policy، function، auth setting، index یا schema تغییر داده نشده است. برای اجرای تغییرات روی دیتابیس، تأیید جداگانه مالک لازم است. تمام بررسی‌های فوق read-only بوده‌اند و هیچ هزینه یا ارتقایی انجام نشده است.
+
+
+## Live project recheck — 2026-12-30
+- Exact live row counts: `profiles=3`, `courses=1`, `content_pages=11`, `support_tickets=2`; `enrollments=0`, `lessons=0`, `orders=0`, `lesson_progress=0`, `media_assets=0`, `chapters=0`.
+- Live `public` schema contains no marketplace-prefixed tables or functions. The marketplace proposal set has not been applied.
+- No Edge Function is deployed.
+- Existing educational `orders`, `profiles`, and content remain untouched. `profiles.role` still allows only student/admin.
+- Current issue scan: leaked-password protection disabled; `is_admin()` and `admin_list_students()` flagged because authenticated can execute SECURITY DEFINER functions; three auth-initplan performance findings; 13 multiple-permissive-policy findings; six unindexed foreign keys.
+- Important interpretation: `is_admin()` is used by existing RLS policies, so removing authenticated EXECUTE without replacing the policy design would break authorization. `admin_list_students()` contains its own caller-role check. Do not treat either warning as an automatic instruction to revoke permissions.
+- This was a read-only audit; no remediation or data change was performed.
