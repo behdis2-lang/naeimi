@@ -169,3 +169,8 @@
 - Added fail-closed Edge Function route registrations for `/inventory/adjust` and `/inventory/transfer`; these routes still return NOT_IMPLEMENTED after JWT validation and are not deployed.
 - Added dedicated contracts and expanded QA cases for adjustment, transfer, public stock projection and seller inventory reporting.
 - All new SQL remains unexecuted proposals. No UI is connected to live data; no live schema change, deployment, merge or spending occurred.
+
+
+## Inventory validation hardening (2026-12-30)
+- Adjustment RPC now rejects directionally invalid movements: receive/restock must increase on-hand; damage must decrease it; generic adjustment may move either direction.
+- QA acceptance coverage updated. SQL remains proposal-only and unexecuted.
