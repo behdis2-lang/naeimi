@@ -203,3 +203,28 @@
 - Added `supabase/proposals/20261230_legacy_rls_initplan_optimization_v1.sql` to wrap auth.uid() in scalar SELECTs for the three exact advisor findings: profiles own-profile SELECT, support-ticket INSERT, and student media SELECT.
 - RLS acceptance requires identical anonymous, non-enrolled, enrolled, admin, profile-owner and ticket-submission behavior. Existing admin policies remain separate; no policy is dropped or merged.
 - No index, policy, or database object was changed in the live project. Both SQL files are unexecuted proposals.
+
+
+## آزمون‌های کامل‌تر عملیات موجودی (2026-12-30)
+### اصلاح و دریافت موجودی
+- فقط seller owner/manager/inventory یا marketplace warehouse/operations/superadmin بتواند موجودی listing مجاز را تغییر دهد.
+- catalog/orders-only، seller دیگر، کاربر ناشناس و عضو غیرفعال رد شوند.
+- مقدار on_hand پس از adjustment هرگز از reserved + unavailable کمتر نشود.
+- reason اجباری، delta صفر و movement type ناشناخته رد شوند.
+- retry دقیق با idempotency key همان movement را برگرداند؛ payload متفاوت با همان key رد شود.
+- شکست audit insert کل تغییر موجودی و movement را rollback کند.
+### انتقال بین انبارها
+- انتقال فقط بین دو انبار فعال و متعلق به همان seller یا انبار عمومی مجاز انجام شود.
+- انتقال بین دو seller یا به انبار seller دیگر رد شود.
+- موجودی قابل فروش مبدأ (on_hand-reserved-unavailable) کف انتقال باشد.
+- نبود هر یک از balanceها، نبود listing تأییدشده یا انبار غیرفعال کل عملیات را بدون تغییر رد کند.
+- دو balance با ترتیب ثابت قفل شوند؛ انتقال‌های متقاطع هم‌زمان deadlock یا موجودی منفی ایجاد نکنند.
+- دقیقاً یک transfer_out و یک transfer_in با reference مشترک ثبت شود؛ audit و هر دو balance در یک transaction باشند.
+- retry دقیق جفت movement قبلی را برگرداند؛ استفاده مجدد از key با payload متفاوت رد شود.
+### خواندن موجودی
+- endpoint عمومی فقط listing منتشرشده/فعال فروشنده تأییدشده را نشان دهد؛ انبار، reservation، سفارش و customer ID افشا نشود.
+- ورودی بیش از 200 listing رد شود؛ duplicate IDها یک ردیف خروجی بسازند.
+- مجموع موجودی قابل فروش از همه انبارها محاسبه شود؛ reserved و unavailable از آن کسر شوند.
+- گزارش داخلی فقط برای owner/manager/inventory و warehouse/operations/superadmin باشد؛ catalog-only و orders-only رد شوند.
+- pagination خارج از حد رد شود و نسخه balance برای تشخیص به‌روزرسانی هم‌زمان برگردد.
+- هیچ‌یک از تست‌ها تا اجرای کنترل‌شده در PostgreSQL ایزوله، اجراشده تلقی نشود.
