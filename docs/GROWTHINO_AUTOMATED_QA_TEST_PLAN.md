@@ -124,3 +124,23 @@
 - ساخت order_item با variant_id متفاوت از variant ثبت‌شده در listing باید رد شود.
 - درج معتبر با تطابق هم‌زمان order_id، seller_id، seller_order_id، listing_id و variant_id باید پذیرفته شود.
 - آزمون‌ها باید روی دیتابیس تست مجزا اجرا شوند؛ تا قبل از ایجاد محیط تست و تصویب migration، هیچ‌کدام روی پروژه زنده اجرا نشوند.
+
+
+## آزمون‌های RPC رزرو اتمیک سبد (2026-12-30)
+1. سبد با چند listing از یک فروشنده و چند فروشنده، یک order اصلی و seller orderهای صحیح بسازد.
+2. کمبود موجودی حتی در یک قلم، کل transaction را rollback کند؛ هیچ order، item، reservation یا movement باقی نماند.
+3. تخصیص یک قلم بین چند انبار فعال، مجموع quantity دقیق و بدون اضافه/کسری بسازد.
+4. انبار inactive در تخصیص موجودی لحاظ نشود.
+5. retry با همان customer و idempotency key، همان order را برگرداند و رزرو جدید نسازد.
+6. idempotency key کوتاه، بلند یا خالی رد شود؛ کلید یکسان برای customer متفاوت با قید یکتا تعارض امن بدهد.
+7. listing غیرفعال، seller تأییدنشده، product منتشرنشده یا variant غیرفعال رد شود.
+8. تغییر هم‌زمان قیمت/وضعیت listing با checkout با قفل ردیفی serialize شود؛ قیمت snapshot از دیتابیس باشد.
+9. دو checkout هم‌زمان برای آخرین موجودی، oversell نداشته باشند.
+10. شکست تزریقی بعد از درج order یا اولین reservation کل transaction را rollback کند.
+11. اجرای مستقیم RPC توسط anon/authenticated رد شود؛ فقط مسیر مورد اعتماد service_role مجاز باشد.
+12. Edge Function باید customer_id را از JWT معتبر استخراج کند؛ customer_id ارسالی در body پذیرفته نشود.
+13. shipping snapshot خالی/غیرآبجکت و TTL خارج از محدوده رد شود.
+14. مقادیر ریالی از حد مجاز یا ضرب quantity × price با overflow رد شوند.
+15. مجموع order subtotal با جمع line_totalها برابر باشد و shipping/discount فقط طبق سیاست مصوب محاسبه شود.
+16. balance-row provisioning هم‌زمان با checkout ممنوع یا با همان قفل listing هماهنگ شود تا phantom stock وارد تخصیص نشود.
+17. همه تست‌ها روی PostgreSQL ایزوله اجرا و نتیجه concurrency با تعداد تکرار و نسخه commit ثبت شود؛ این تست‌ها هنوز اجرا نشده‌اند.
