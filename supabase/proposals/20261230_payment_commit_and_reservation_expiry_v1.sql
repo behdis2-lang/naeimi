@@ -155,7 +155,10 @@ declare
 begin
   if p_order_id is null or p_payment_attempt_id is null
      or p_provider_reference is null or length(btrim(p_provider_reference)) = 0
-     or p_verified_amount_irr is null or p_verified_amount_irr <= 0 then
+     or p_verified_amount_irr is null or p_verified_amount_irr <= 0
+     or length(p_provider_reference) > 200
+     or p_provider_reference <> btrim(p_provider_reference)
+     or p_provider_reference ~ '[[:cntrl:]]' then
     raise exception using errcode = '22023', message = 'invalid_verified_payment_input';
   end if;
 
@@ -184,6 +187,23 @@ begin
     raise exception using errcode = 'P0001', message = 'provider_reference_mismatch';
   end if;
 
+  -- A settled payment replay must be handled before mismatch handling.
+  -- Never downgrade a previously verified attempt because of a later duplicate
+  -- callback carrying altered amount data.
+  if v_order.status = 'paid' then
+    if v_payment.status = 'verified'
+       and v_payment.provider_reference = p_provider_reference
+       and v_payment.amount_irr = v_order.total_irr
+       and p_verified_amount_irr = v_order.total_irr then
+      return jsonb_build_object(
+        'order_id', p_order_id, 'status', 'paid',
+        'payment_attempt_id', p_payment_attempt_id,
+        'idempotent_replay', true
+      );
+    end if;
+    raise exception using errcode = 'P0001', message = 'order_already_settled';
+  end if;
+
   if v_payment.amount_irr <> v_order.total_irr
      or p_verified_amount_irr <> v_order.total_irr then
     update public.marketplace_payment_attempts
@@ -206,17 +226,6 @@ begin
       'payment_attempt_id',p_payment_attempt_id,
       'inventory_committed',false,
       'reason','payment_amount_mismatch'
-    );
-  end if;
-
-  -- Idempotent replay after a previous successful commit.
-  if v_order.status = 'paid'
-     and v_payment.status = 'verified'
-     and v_payment.provider_reference = p_provider_reference then
-    return jsonb_build_object(
-      'order_id', p_order_id, 'status', 'paid',
-      'payment_attempt_id', p_payment_attempt_id,
-      'idempotent_replay', true
     );
   end if;
 
