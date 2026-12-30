@@ -99,3 +99,11 @@
 - برنامه QA و قراردادهای API برای سناریوهای expiry، callback تکراری، race condition و rollback به‌روزرسانی شد.
 
 **محدودیت‌های فعلی:** درگاه پرداخت و adapter واقعی هنوز انتخاب/پیاده‌سازی نشده‌اند؛ ایجاد payment attempt و payment initiation هنوز فعال نیست. هیچ SQL روی Supabase اجرا نشده و هیچ پرداختی عملیاتی نیست. ابزارهای محلی PostgreSQL/Deno/Docker در محیط بررسی حاضر نبودند؛ بنابراین تست syntax/runtime، concurrency و rollback انجام نشده است. هیچ deploy، merge به main یا هزینه‌ای انجام نشده است.
+
+
+## 2026-12-30 follow-up engineering
+- Corrected order idempotency uniqueness to `UNIQUE(customer_id,idempotency_key)`, matching the customer-scoped advisory lock and replay lookup in checkout.
+- Added a server-only unpaid-order cancellation proposal with customer ownership check, deterministic reservation/balance locking, idempotent stock release, and a hard stop when an external payment attempt may still complete.
+- Added QA coverage and API contract for cancellation and customer-scoped idempotency.
+- These are branch-only proposals and documentation. No SQL was applied to the live Supabase project; no gateway, Edge Function, deployment, merge, or paid upgrade was performed.
+- Local PostgreSQL/Deno/Docker executables are unavailable in the current environment, so SQL/runtime tests have not been executed. Staging validation remains a mandatory gate.
