@@ -39,13 +39,29 @@ begin
     for update skip locked
     limit p_batch_size
   loop
+    -- Lock all reservations first, then all affected balance rows in a
+    -- globally stable balance-ID order. This matches checkout, payment commit
+    -- and customer cancellation, avoiding cross-order balance lock inversions.
+    perform r.id
+    from public.marketplace_inventory_reservations r
+    where r.order_id = v_order.id and r.status = 'active'
+    order by r.id
+    for update;
+
+    perform b.id
+    from public.marketplace_inventory_balances b
+    join public.marketplace_inventory_reservations r
+      on r.listing_id = b.listing_id and r.warehouse_id = b.warehouse_id
+    where r.order_id = v_order.id and r.status = 'active'
+    order by b.id
+    for update of b;
+
     for v_reservation in
       select r.id, r.listing_id, r.warehouse_id, r.quantity
       from public.marketplace_inventory_reservations r
       where r.order_id = v_order.id
         and r.status = 'active'
       order by r.id
-      for update
     loop
       select b.id, b.on_hand, b.reserved, b.unavailable
         into v_balance
