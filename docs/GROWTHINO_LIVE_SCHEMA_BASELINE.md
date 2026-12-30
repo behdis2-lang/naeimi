@@ -67,3 +67,10 @@
 - Security issue snapshot: leaked-password protection disabled; two SECURITY DEFINER functions callable by authenticated; three auth-initplan performance findings; 13 multiple-permissive-policy findings; six unindexed foreign keys. These are findings to assess, not proof of data exposure.
 - `is_admin()` is referenced by current RLS policies and its body checks the caller's profile role. Revoking authenticated EXECUTE blindly would break those policies. `admin_list_students()` also contains an internal caller-role check. Any permission change must preserve these controls and be regression-tested.
 - All checks above were read-only. No table, row, policy, function, auth setting, index, or storage object was modified.
+
+
+## Performance remediation proposals (not applied)
+- Six FK index gaps were confirmed against both the live FK constraints and current index catalog. Proposed indexes are isolated in `supabase/proposals/20261230_legacy_fk_indexes_v1.sql`.
+- Three auth-initplan warnings were traced to exact live policies and rewritten using scalar `(select auth.uid())` without changing the intended predicates in `supabase/proposals/20261230_legacy_rls_initplan_optimization_v1.sql`.
+- Existing unused-index findings are not acted on: current tables are small and workload evidence is insufficient to justify dropping indexes.
+- Multiple permissive policies are not blindly merged because several intentionally combine admin and student/public access paths; preserve semantics and test before consolidation.
