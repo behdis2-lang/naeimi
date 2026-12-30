@@ -94,3 +94,22 @@
 
 ## دروازه انتشار
 هیچ endpointی تا زمان تعیین baseline، migration tracking، آزمون RLS، تست concurrency، secrets، CORS، rate limit و rollback deploy نشود.
+
+## توابع تراکنشی رزرو و پرداخت (پیشنهاد 2026-12-30)
+فایل `supabase/proposals/20261230_payment_commit_and_reservation_expiry_v1.sql` دو RPC محدودشده به service_role پیشنهاد می‌کند:
+
+### marketplace_expire_reservations
+- batch محدود ۱ تا ۲۰۰ سفارش منقضی‌شده را با FOR UPDATE SKIP LOCKED برمی‌دارد.
+- ترتیب قفل‌ها: order → reservations → inventory balances.
+- فقط رزروهای active را آزاد می‌کند، reserved را کاهش می‌دهد، on_hand را دست‌نخورده نگه می‌دارد، movement idempotent می‌نویسد و سفارش/سفارش‌های فرعی و تلاش پرداخت pending را منقضی/لغو می‌کند.
+- اجرای تکراری نباید آزادسازی یا movement تکراری بسازد.
+
+### marketplace_commit_verified_payment
+- فقط پس از تأیید مستقل پرداخت از طریق adapter سمت سرور درگاه قابل فراخوانی است.
+- مبلغ تأییدشده، مبلغ payment attempt و مبلغ سفارش را تطبیق می‌دهد.
+- تمام رزروهای سفارش را یک‌جا commit می‌کند؛ on_hand و reserved هر دو کاهش می‌یابند.
+- callback تکراری با همان مرجع درگاه idempotent است.
+- مغایرت مبلغ به وضعیت verification_required و صف بررسی می‌رود و موجودی commit نمی‌شود.
+- این RPC خودش امضا/توکن درگاه را بررسی نمی‌کند؛ اتصال درگاه و adapter اختصاصی هنوز ساخته نشده‌اند.
+
+**محدودیت اجرا:** این دو تابع proposal هستند. هنوز SQL روی Supabase اجرا نشده، محیط PostgreSQL محلی در دسترس نبود و تست concurrency/rollback اجرا نشده است. پیش از اجرا باید ترتیب قفل‌ها، رفتار callback دیررس، سیاست تلاش‌های پرداخت چندگانه، reconciliation و تست‌های ایزوله بازبینی شوند.
