@@ -188,3 +188,11 @@
 - It must not automatically convert `verification_required` to `expired`; that state requires provider reconciliation/manual review.
 - Only after a trusted provider adapter has independently confirmed no capture and marked the attempt `failed` or `expired` may the expiry worker release inventory.
 - Regression: gateway pending/unknown/verification_required attempts keep reservations intact; confirmed failed/expired attempts allow expiry; late success cannot silently consume released stock and must enter reconciliation/refund review.
+
+
+## Payment gateway adapter acceptance gate
+- Provider adapter must verify signed callbacks and independently query provider state before calling the payment commit RPC.
+- Wrong merchant/order/amount/currency, invalid signature, duplicate reference, non-final state and forged browser redirect must be rejected.
+- Timeout/unknown outcome preserves reservations; only confirmed non-payment may mark an attempt failed/expired and permit reservation expiry.
+- Late success after order expiry/cancellation must enter reconciliation/refund review and must not silently consume stock.
+- These are acceptance requirements only; no provider integration or live payment test exists.
