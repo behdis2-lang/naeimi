@@ -88,3 +88,14 @@
 - provisioning ردیف balance هنگام checkout باید با قفل listing هماهنگ شود؛ این محدودیت به pre-apply gates افزوده شده است.
 
 **وضعیت آزمون:** SQL در Supabase اجرا نشده و تست PostgreSQL/Deno یا concurrency اجرا نشده است. این فایل صرفاً proposal است و پیش از staging نیازمند بازبینی syntax، grants، وابستگی‌ها، lock ordering، idempotency و سناریوهای rollback است. هیچ deploy، migration زنده، merge یا هزینه‌ای انجام نشده است.
+
+
+## آزادسازی رزرو و قطعی‌کردن موجودی پس از پرداخت (2026-12-30)
+فایل `supabase/proposals/20261230_payment_commit_and_reservation_expiry_v1.sql` به شاخه توسعه اضافه شد:
+- RPC پیشنهادی `marketplace_expire_reservations`: پردازش batch محدود سفارش‌های منقضی، آزادسازی reservationهای active، کاهش reserved بدون دست‌زدن به on_hand، ثبت movement idempotent و لغو order/seller orders و payment attempts باز.
+- RPC پیشنهادی `marketplace_commit_verified_payment`: تطبیق مبلغ سفارش و payment attempt با مبلغ تأییدشده، commit اتمیک تمام رزروها، کاهش on_hand و reserved، ثبت sale movements و انتقال سفارش‌ها به paid.
+- هر دو تابع فقط به service_role مجوز اجرا می‌دهند. تابع commit فقط پس از آن قابل استفاده است که adapter واقعی درگاه، امضا/توکن و وضعیت پرداخت را مستقل و server-to-server تأیید کرده باشد.
+- مغایرت مبلغ به verification_required و رویداد needs_review تبدیل می‌شود؛ موجودی commit نمی‌شود.
+- برنامه QA و قراردادهای API برای سناریوهای expiry، callback تکراری، race condition و rollback به‌روزرسانی شد.
+
+**محدودیت‌های فعلی:** درگاه پرداخت و adapter واقعی هنوز انتخاب/پیاده‌سازی نشده‌اند؛ ایجاد payment attempt و payment initiation هنوز فعال نیست. هیچ SQL روی Supabase اجرا نشده و هیچ پرداختی عملیاتی نیست. ابزارهای محلی PostgreSQL/Deno/Docker در محیط بررسی حاضر نبودند؛ بنابراین تست syntax/runtime، concurrency و rollback انجام نشده است. هیچ deploy، merge به main یا هزینه‌ای انجام نشده است.
