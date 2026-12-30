@@ -30,6 +30,10 @@ begin
   if p_movement_type is null or p_movement_type not in ('receive','adjustment','damage','restock') then
     raise exception using errcode = '22023', message = 'unsupported_movement_type';
   end if;
+  if (p_movement_type in ('receive','restock') and p_on_hand_delta < 0)
+     or (p_movement_type = 'damage' and p_on_hand_delta > 0) then
+    raise exception using errcode = '22023', message = 'movement_delta_direction_invalid';
+  end if;
   if p_reason is null or length(btrim(p_reason)) < 4 or length(p_reason) > 500 then
     raise exception using errcode = '22023', message = 'reason_required';
   end if;
