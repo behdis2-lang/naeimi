@@ -144,3 +144,20 @@
 15. مجموع order subtotal با جمع line_totalها برابر باشد و shipping/discount فقط طبق سیاست مصوب محاسبه شود.
 16. balance-row provisioning هم‌زمان با checkout ممنوع یا با همان قفل listing هماهنگ شود تا phantom stock وارد تخصیص نشود.
 17. همه تست‌ها روی PostgreSQL ایزوله اجرا و نتیجه concurrency با تعداد تکرار و نسخه commit ثبت شود؛ این تست‌ها هنوز اجرا نشده‌اند.
+
+
+## آزمون‌های آزادسازی رزرو و قطعی‌کردن فروش پس از پرداخت (2026-12-30)
+1. expire فقط سفارش pending_payment با expires_at گذشته را پردازش کند؛ سفارش آینده یا paid دست‌نخورده بماند.
+2. انقضای یک سفارش تمام reservationهای active همان سفارش را آزاد کند؛ reserved دقیقاً به اندازه quantity کم شود و on_hand ثابت بماند.
+3. اجرای دوباره expire هیچ movement یا کاهش reserved تکراری نسازد.
+4. دو اجرای هم‌زمان expire روی یک سفارش به‌کمک قفل سفارش و SKIP LOCKED دوباره‌کاری نکنند.
+5. callback پرداخت و expire هم‌زمان روی یک order با قفل order serialize شوند؛ فقط یکی برنده شود.
+6. پرداخت پس از انقضای سفارش رد شود و موجودی مصرف نکند.
+7. پرداخت معتبر با مبلغ برابر order.total_irr تمام reservationهای active را commit کند؛ on_hand و reserved هر دو به‌اندازه رزرو کاهش یابند.
+8. callback معتبر تکراری با همان provider reference پاسخ idempotent بدهد و sale movement دوم نسازد.
+9. مبلغ یا provider reference متفاوت، وضعیت verification_required و رویداد needs_review ثبت کند؛ هیچ موجودی commit نشود.
+10. payment attempt متعلق به order دیگر یا وضعیت نهایی نامعتبر رد شود.
+11. شکست تزریقی هنگام commit یکی از reservationها کل تغییرات balance، reservation، payment و order را rollback کند.
+12. آزمون‌ها ثابت کنند anon/authenticated امکان اجرای مستقیم هیچ‌یک از RPCهای privileged را ندارند.
+13. قبل از فراخوانی commit، adapter اختصاصی درگاه باید امضا/توکن، merchant reference، مبلغ، currency و وضعیت نهایی را server-to-server تأیید کند.
+14. تا زمانی که درگاه مشخص و adapter واقعی پیاده نشده، هیچ callback یا پرداختی نباید به این RPC برسد.
