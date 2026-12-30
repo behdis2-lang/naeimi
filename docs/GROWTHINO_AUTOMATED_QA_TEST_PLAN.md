@@ -181,3 +181,10 @@
 - A changed provider reference on a previously verified attempt is rejected; provider reference is trimmed, bounded and rejects control characters.
 - Expiry/cancellation/commit race tests must verify no deadlock, double release, double sale or oversell under concurrent workers.
 - These are authored regression tests; they have not been executed because a PostgreSQL/Deno test runtime is unavailable in this environment.
+
+
+## Payment reconciliation versus reservation expiry
+- The expiry worker must skip an order while any payment attempt is `initiated`, `pending`, or `verification_required`.
+- It must not automatically convert `verification_required` to `expired`; that state requires provider reconciliation/manual review.
+- Only after a trusted provider adapter has independently confirmed no capture and marked the attempt `failed` or `expired` may the expiry worker release inventory.
+- Regression: gateway pending/unknown/verification_required attempts keep reservations intact; confirmed failed/expired attempts allow expiry; late success cannot silently consume released stock and must enter reconciliation/refund review.
