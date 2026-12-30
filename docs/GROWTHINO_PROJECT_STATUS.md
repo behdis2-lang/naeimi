@@ -74,3 +74,17 @@
 
 ## معیار صداقت وضعیت
 «فایل در GitHub ثبت شد» به معنی «قابلیت در سایت زنده فعال شد» نیست. «SQL proposal آماده شد» به معنی «جدول در Supabase ساخته شد» نیست. تا زمان انجام آزمون end-to-end در محیط غیرتولیدی، هیچ قابلیت سفارش/پرداخت/موجودی را عملیاتی تلقی نکنید.
+
+
+## طراحی رزرو اتمیک سبد خرید (2026-12-30)
+فایل جدید supabase/proposals/20261230_atomic_checkout_reserve_cart_v1.sql اضافه شد. تابع پیشنهادی marketplace_reserve_cart:
+- ورودی cart lineها را اعتبارسنجی می‌کند و قیمت را از دیتابیس می‌خواند، نه از مرورگر.
+- ردیف‌های موجودی را با ترتیب ثابت قفل می‌کند و ردیف‌های listing/catalog را برای جلوگیری از تغییر قیمت/وضعیت در میانه checkout قفل اشتراکی می‌کند.
+- موجودی یک listing را به‌صورت deterministic بین چند انبار فعال تخصیص می‌دهد.
+- order اصلی، seller orderها، item snapshotها، reservationها، inventory movements و audit event را در یک transaction می‌سازد؛ شکست هر قلم باید کل transaction را rollback کند.
+- retry با customer + idempotency key به همان order پاسخ می‌دهد.
+- اجرای مستقیم anon/authenticated بسته است؛ Edge Function مورد اعتماد باید JWT را بررسی و customer_id را از هویت احراز‌شده استخراج کند.
+- کمیسیون و هزینه ارسال در این نسخه عمداً محاسبه نشده‌اند؛ shipping صفر و commission snapshot با وضعیت not_calculated است، بنابراین این proposal به‌تنهایی مجوز دریافت وجه یا checkout عملیاتی نیست.
+- provisioning ردیف balance هنگام checkout باید با قفل listing هماهنگ شود؛ این محدودیت به pre-apply gates افزوده شده است.
+
+**وضعیت آزمون:** SQL در Supabase اجرا نشده و تست PostgreSQL/Deno یا concurrency اجرا نشده است. این فایل صرفاً proposal است و پیش از staging نیازمند بازبینی syntax، grants، وابستگی‌ها، lock ordering، idempotency و سناریوهای rollback است. هیچ deploy، migration زنده، merge یا هزینه‌ای انجام نشده است.
