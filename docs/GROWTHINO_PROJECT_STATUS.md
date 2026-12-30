@@ -151,3 +151,13 @@
 - Exact retries return the original movement; reuse of an idempotency key with a different payload is rejected.
 - The SQL and contract are in `supabase/proposals/20261230_inventory_adjustment_rpc_v1.sql` and `docs/GROWTHINO_INVENTORY_MUTATION_RPC.md`.
 - Proposal only: not run, not runtime-tested, and not connected to the preview UI. Staging review must validate composite types, grants, role matrix, concurrent replay, overflow and rollback. No live changes, deploy, merge or spending occurred.
+
+
+## انتقال اتمیک بین انبارها (2026-12-30)
+- RPC پیشنهادی `marketplace_transfer_inventory` و قرارداد آن اضافه شد.
+- انتقال فقط برای یک listing و بین دو انبار فعال انجام می‌شود؛ هر دو balance باید از قبل وجود داشته باشند.
+- دو balance با ترتیب ثابت UUID قفل می‌شوند؛ مقدار رزروشده و غیرقابل‌فروش منتقل نمی‌شود و موجودی قابل‌فروش مبدأ کنترل می‌شود.
+- دو movement جفت‌شده transfer_out/transfer_in و یک audit event در یک transaction ثبت می‌شوند؛ شکست هر بخش کل انتقال را rollback می‌کند.
+- کنترل نقش seller/admin، تطبیق مالکیت انبارهای seller-scoped و idempotency برای replay/conflict در RPC لحاظ شده است.
+- فایل‌ها: `supabase/proposals/20261230_atomic_inventory_transfer_v1.sql` و `docs/GROWTHINO_ATOMIC_INVENTORY_TRANSFER.md`.
+- صرفاً proposal؛ اجرا و runtime test نشده، به UI وصل نیست و هیچ تغییری روی Supabase زنده انجام نشده است.
