@@ -161,3 +161,11 @@
 - کنترل نقش seller/admin، تطبیق مالکیت انبارهای seller-scoped و idempotency برای replay/conflict در RPC لحاظ شده است.
 - فایل‌ها: `supabase/proposals/20261230_atomic_inventory_transfer_v1.sql` و `docs/GROWTHINO_ATOMIC_INVENTORY_TRANSFER.md`.
 - صرفاً proposal؛ اجرا و runtime test نشده، به UI وصل نیست و هیچ تغییری روی Supabase زنده انجام نشده است.
+
+
+## Inventory operations expansion (2026-12-30)
+- Added proposal-only public availability projection: `marketplace_public_inventory_availability` (batch capped at 200, public listing filter, sellable quantity and stock state only).
+- Added proposal-only seller inventory report: `marketplace_seller_inventory_report` (bounded pagination and seller/admin role checks; physical, reserved, unavailable and sellable quantities per warehouse).
+- Added fail-closed Edge Function route registrations for `/inventory/adjust` and `/inventory/transfer`; these routes still return NOT_IMPLEMENTED after JWT validation and are not deployed.
+- Added dedicated contracts and expanded QA cases for adjustment, transfer, public stock projection and seller inventory reporting.
+- All new SQL remains unexecuted proposals. No UI is connected to live data; no live schema change, deployment, merge or spending occurred.
