@@ -184,7 +184,13 @@ begin
         'expected_amount_irr',v_order.total_irr)
     );
 
-    raise exception using errcode = 'P0001', message = 'payment_amount_mismatch';
+    return jsonb_build_object(
+      'status','verification_required',
+      'order_id',p_order_id,
+      'payment_attempt_id',p_payment_attempt_id,
+      'inventory_committed',false,
+      'reason','payment_amount_mismatch'
+    );
   end if;
 
   -- Idempotent replay after a previous successful commit.
