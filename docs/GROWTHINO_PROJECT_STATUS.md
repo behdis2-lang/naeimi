@@ -142,3 +142,12 @@
 - Added proposal-only, semantics-preserving auth.uid() initplan optimization for the three live RLS performance findings.
 - These proposals deliberately do not drop existing indexes, merge permissive policies, or revoke `is_admin()` execution because existing RLS policies depend on it.
 - No live SQL was applied. Controlled test and query-plan comparison are still required.
+
+
+## Inventory mutation boundary (2026-12-30)
+- Added proposal-only RPC `marketplace_adjust_inventory` for controlled stock receipts and manual corrections.
+- Caller identity is derived from `auth.uid()`; seller owner/manager/inventory and marketplace warehouse/operations/superadmin roles are checked server-side.
+- The RPC locks one balance row, prevents on-hand from falling below reserved + unavailable, increments version, and writes an idempotent movement plus audit event atomically.
+- Exact retries return the original movement; reuse of an idempotency key with a different payload is rejected.
+- The SQL and contract are in `supabase/proposals/20261230_inventory_adjustment_rpc_v1.sql` and `docs/GROWTHINO_INVENTORY_MUTATION_RPC.md`.
+- Proposal only: not run, not runtime-tested, and not connected to the preview UI. Staging review must validate composite types, grants, role matrix, concurrent replay, overflow and rollback. No live changes, deploy, merge or spending occurred.
